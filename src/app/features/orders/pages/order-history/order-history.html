@@ -122,6 +122,10 @@
 
               }
 
+              @if (order.status === 'Delivered' && order.paymentStatus === 'Paid') {
+                <a [routerLink]="['/orders', order.id]" class="details-button">Write a Review</a>
+                <a routerLink="/contact-us" [queryParams]="{ returnOrder: order.id }" class="details-button">Request Return via Support</a>
+              }
               <a
                 [routerLink]="['/orders', order.id]"
                 class="details-button">

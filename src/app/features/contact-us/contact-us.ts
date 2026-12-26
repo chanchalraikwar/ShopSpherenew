@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -37,7 +38,13 @@ export class ContactUsComponent {
   successMessage = '';
   errorMessage = '';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, route: ActivatedRoute) {
+    const orderId = route.snapshot.queryParamMap.get('returnOrder');
+    if (orderId && /^[a-fA-F0-9]{24}$/.test(orderId)) {
+      this.form.subject = `Return request: ${orderId}`;
+      this.form.message = `Order ID: ${orderId}\nItems to return: \nReason for return: `;
+    }
+  }
 
   private emptyForm(): ContactForm {
     return {

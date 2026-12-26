@@ -124,9 +124,17 @@
             </strong>
 
           </div>
-
+          @if (currentOrder.status === 'Delivered' && isPaymentConfirmed()) {
+            <details class="purchase-review">
+              <summary>Write a Review — {{ item.productName }}</summary>
+              <app-customer-reviews [productId]="item.productId" />
+            </details>
+          }
         }
-
+        @if (currentOrder.status === 'Delivered' && isPaymentConfirmed()) {
+          <a routerLink="/contact-us" [queryParams]="{ returnOrder: currentOrder.id }" class="back-link">Request Return via Support</a>
+          <p>Return eligibility will be reviewed by support. No automatic refund is issued.</p>
+        }
       </section>
 
       <hr>

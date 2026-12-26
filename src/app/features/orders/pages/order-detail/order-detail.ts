@@ -17,6 +17,7 @@ import {
   RouterLink
 } from '@angular/router';
 
+import { CustomerReviews } from '../../../products/components/customer-reviews';
 import { OrderService } from '../../../../core/services/order.service';
 import { OrderResponse } from '../../../../core/models/order.model';
 
@@ -27,7 +28,8 @@ import { OrderResponse } from '../../../../core/models/order.model';
     CommonModule,
     CurrencyPipe,
     DatePipe,
-    RouterLink
+    RouterLink,
+    CustomerReviews
   ],
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.scss'
@@ -144,7 +146,7 @@ export class OrderDetail implements OnInit {
       return this.isPaymentConfirmed();
     }
 
-    return index < this.getCurrentStatusIndex();
+    return this.isPaymentConfirmed() && index <= this.getCurrentStatusIndex();
   }
 
   isStatusCurrent(index: number): boolean {
