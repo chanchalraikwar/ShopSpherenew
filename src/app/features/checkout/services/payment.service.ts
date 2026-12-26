@@ -12,7 +12,7 @@ import {
 import {
   Observable,
   throwError,
-  map
+  map, switchMap, from
 } from 'rxjs';
 
 import {
@@ -94,6 +94,10 @@ export class PaymentService {
       );
   }
 
+  reconcileUpi(orderId: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/razorpay/reconcile/${encodeURIComponent(orderId)}`, {});
+  }
+
   // ==========================================
   // START PAYMENT
   //
@@ -107,21 +111,46 @@ export class PaymentService {
 
   ): Observable<CheckoutSessionResponse> {
 
-    return this.createCheckoutSession(
-      orderId
-    ).pipe(
-
-      map(response => {
-
-        this.redirectToCheckout(
-          response.url
-        );
-
-        return response;
-
+    return this.createCheckoutSession(orderId).pipe(
+      switchMap(response => {
+        if (response.provider === 'razorpay') {
+          return from(this.openRazorpay(response)).pipe(
+            switchMap(() => this.reconcileUpi(orderId)),
+            map(() => response)
+          );
+        }
+        this.redirectToCheckout(response.url);
+        return from(Promise.resolve(response));
       })
-
     );
+  }
+
+  private async openRazorpay(response: CheckoutSessionResponse): Promise<void> {
+    type Checkout = { open(): void; on(event: string, callback: () => void): void };
+    type RazorpayConstructor = new (options: Record<string, unknown>) => Checkout;
+    const w = window as Window & { Razorpay?: RazorpayConstructor };
+    if (!w.Razorpay) {
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.onload = () => resolve();
+        script.onerror = () => { script.remove(); reject(new Error('Unable to load Razorpay checkout.')); };
+        document.head.appendChild(script);
+      });
+    }
+    const Razorpay = w.Razorpay;
+    if (!Razorpay) throw new Error('Razorpay checkout unavailable.');
+    await new Promise<void>((resolve, reject) => {
+      const checkout = new Razorpay({
+        key: response.keyId, order_id: response.sessionId,
+        amount: response.amount, currency: 'INR', name: 'ShopSphere',
+        config: { display: { blocks: { upi: { name: 'UPI', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: true } } },
+        handler: () => resolve(),
+        modal: { ondismiss: () => reject(new Error('Payment window closed. Refresh payment status before retrying.')) },
+        theme: { color: '#F45D32' }
+      });
+      checkout.open();
+    });
   }
 
   // ==========================================
@@ -168,11 +197,11 @@ export class PaymentService {
 
     if (
       typeof response.sessionId !== 'string' ||
-      !response.sessionId.startsWith('cs_')
+      !(response.sessionId.startsWith('cs_') || response.sessionId.startsWith('plink_') || (response.provider === 'razorpay' && response.sessionId.startsWith('order_')))
     ) {
 
       throw new Error(
-        'Invalid Stripe checkout session.'
+        'Invalid payment session.'
       );
     }
 
@@ -206,9 +235,9 @@ export class PaymentService {
       );
     }
 
-    this.validateStripeUrl(
-      response.url
-    );
+    if (response.provider === 'razorpay') {
+      if (!response.sessionId.startsWith('order_') || !response.keyId || response.currency !== 'INR' || !Number.isSafeInteger(response.amount) || (response.amount ?? 0) <= 0) throw new Error('Invalid Razorpay checkout response.');
+    } else this.validateStripeUrl(response.url);
   }
 
   // ==========================================
@@ -249,14 +278,14 @@ export class PaymentService {
 
     if (
       url.protocol !== 'https:' ||
-      url.hostname !== 'checkout.stripe.com' ||
+      !['checkout.stripe.com', 'rzp.io', 'rzp.link', 'pay.razorpay.com'].includes(url.hostname) ||
       url.username ||
       url.password ||
       url.port
     ) {
 
       throw new Error(
-        'The payment URL is not a trusted Stripe checkout URL.'
+        'The payment URL is not a trusted payment checkout URL.'
       );
     }
 

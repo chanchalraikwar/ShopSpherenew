@@ -324,6 +324,10 @@ export interface GuestOrderTrackingInfo {
 export interface CheckoutSessionResponse {
 
   sessionId: string;
+  provider?: string;
+  keyId?: string;
+  amount?: number;
+  currency?: string;
 
   url: string;
 

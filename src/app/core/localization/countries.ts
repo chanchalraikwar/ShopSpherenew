@@ -4,6 +4,7 @@ export interface Country {
   currency: string;
   shortName: string;
   flag: string;
+  flagUrl: string;
 }
 
 export const COUNTRIES: Country[] = [
@@ -12,20 +13,23 @@ export const COUNTRIES: Country[] = [
     name: 'Canada',
     currency: 'CAD',
     shortName: 'CAN',
-    flag: '🇨🇦'
+    flag: '🇨🇦',
+    flagUrl: 'images/flags/ca.svg'
   },
   {
     code: 'IN',
     name: 'India',
     currency: 'INR',
     shortName: 'IND',
-    flag: '🇮🇳'
+    flag: '🇮🇳',
+    flagUrl: 'images/flags/in.svg'
   },
   {
     code: 'US',
     name: 'United States',
     currency: 'USD',
     shortName: 'USA',
-    flag: '🇺🇸'
+    flag: '🇺🇸',
+    flagUrl: 'images/flags/us.svg'
   }
 ];

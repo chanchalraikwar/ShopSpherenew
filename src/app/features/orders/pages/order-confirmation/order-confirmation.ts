@@ -343,7 +343,7 @@ export class OrderConfirmation implements OnInit {
       );
     }
 
-    if (sessionId) {
+    if (sessionId || payment === 'upi' || this.route.snapshot.queryParamMap.has('razorpay_payment_link_id')) {
 
       // A Stripe redirect does not prove
       // that payment was successful.
@@ -364,7 +364,9 @@ export class OrderConfirmation implements OnInit {
 
     // Load order details from backend.
 
-    this.loadOrder();
+    if (payment === 'upi' || this.route.snapshot.queryParamMap.has('razorpay_payment_link_id')) {
+      this.paymentService.reconcileUpi(orderId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next: () => this.loadOrder(), error: () => this.loadOrder()});
+    } else { this.loadOrder(); }
   }
 
   // ==========================================
@@ -475,13 +477,19 @@ export class OrderConfirmation implements OnInit {
       )
       .subscribe({
 
-        next: () => {
+        next: response => {
+          if (response.provider === "razorpay") {
+            this.loading.set(false);
+            this.paymentMessage.set("Checking payment status...");
+            this.loadOrder();
+            return;
+          }
 
           // Keep loading enabled while the
           // browser navigates to Stripe.
 
           this.paymentMessage.set(
-            'Redirecting to secure Stripe Checkout...'
+            'Redirecting to secure payment checkout...'
           );
         },
 
@@ -644,8 +652,10 @@ export class OrderConfirmation implements OnInit {
     }
 
     this.paymentError.set('');
-
-    this.loadOrder();
+    if (this.order()?.currencyCode === 'INR') {
+      this.loading.set(true);
+      this.paymentService.reconcileUpi(this.orderId()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next: () => { this.loading.set(false); this.loadOrder(); }, error: e => { this.loading.set(false); this.paymentError.set(this.paymentService.getErrorMessage(e)); }});
+    } else this.loadOrder();
   }
 
   // ==========================================

@@ -12,10 +12,9 @@ import {
   DatePipe
 } from '@angular/common';
 
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 
 import { OrderService } from '../../../../core/services/order.service';
-import { PaymentService } from '../../services/payment.service';
 
 import {
   OrderResponse,
@@ -37,7 +36,7 @@ import {
 export class OrderHistory implements OnInit {
 
   private readonly orderService = inject(OrderService);
-  private readonly paymentService = inject(PaymentService);
+  private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
   orders: OrderResponse[] = [];
@@ -123,41 +122,10 @@ export class OrderHistory implements OnInit {
     this.payingOrderId = order.id;
     this.paymentError = '';
 
-    this.paymentService
-      .createCheckoutSession(order.id)
-      .subscribe({
-
-        next: response => {
-
-          if (!response.url) {
-            this.paymentError =
-              'Stripe did not return a checkout URL.';
-
-            this.payingOrderId = null;
-            this.cdr.detectChanges();
-            return;
-          }
-
-          window.location.assign(response.url);
-        },
-
-        error: error => {
-
-          console.error(
-            'Payment initialization error:',
-            error
-          );
-
-          this.paymentError =
-            error.error?.message ||
-            'Unable to start payment. Please try again.';
-
-          this.payingOrderId = null;
-
-          this.cdr.detectChanges();
-        }
-
-      });
+    void this.router.navigate(['/order-confirmation', order.id]).finally(() => {
+      this.payingOrderId = null;
+      this.cdr.detectChanges();
+    });
   }
 
   previousPage(): void {

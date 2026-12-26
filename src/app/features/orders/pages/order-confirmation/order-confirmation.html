@@ -229,7 +229,7 @@
 
         <p class="subtitle">
 
-          Please wait while we confirm your payment with Stripe.
+          Please wait while we confirm your payment with the payment provider.
 
         </p>
 
@@ -329,7 +329,7 @@
 
           <p>
 
-            You have cancelled the Stripe payment.
+            You have cancelled the payment.
             Your order is still awaiting payment.
 
           </p>
@@ -863,7 +863,7 @@
 
           <p class="currency-note">
 
-            All prices are in Canadian dollars (CAD).
+            All prices are in {{ currentOrder.currencyCode === 'INR' ? 'Indian Rupees (INR)' : currentOrder.currencyCode === 'USD' ? 'US Dollars (USD)' : 'Canadian Dollars (CAD)' }}.
 
           </p>
 
@@ -882,6 +882,7 @@
           !returnedFromStripe()
         ) {
 
+          <div class="payment-security-note"><strong>Payment method: {{ currentOrder.currencyCode === 'INR' ? 'UPI, credit / debit card, net banking and other available methods' : 'Credit / debit card' }}</strong></div>
           <button
             type="button"
             class="pay-button"
@@ -910,7 +911,7 @@
 
               </svg>
 
-              Pay Now —
+              {{ currentOrder.currencyCode === 'INR' ? 'Pay Now' : 'Pay by Card' }} —
               {{ currentOrder.total | currency:(currentOrder.currencyCode || 'CAD') }}
 
             }
@@ -933,7 +934,7 @@
 
             </svg>
 
-            Payments are securely processed by Stripe.
+            {{ currentOrder.currencyCode === 'INR' ? 'UPI preferred — cards, net banking and other available methods. Secured by Razorpay.' : 'Secure card payments powered by Stripe.' }}
 
           </div>
 
