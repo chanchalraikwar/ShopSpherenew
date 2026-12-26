@@ -31,7 +31,7 @@
       <div class="order-header">
         <div>
           <span class="label">Order Number</span>
-          <h3>#{{ currentOrder.id }}</h3>
+          <h3>#{{ currentOrder.orderNumber || currentOrder.id }}</h3>
 
           <p>
             Placed on
@@ -44,18 +44,36 @@
 
           <span
             class="status"
-            [ngClass]="getStatusClass(currentOrder.status)">
-            {{ currentOrder.status }}
+            [ngClass]="getStatusClass(currentOrder.returnStatus || currentOrder.status)">
+            {{ currentOrder.returnStatus || currentOrder.status }}
           </span>
         </div>
       </div>
 
       <hr>
 
+      <section class="products-section">
+        @for (item of currentOrder.items; track item.productId) {
+          <div class="product-row">
+            <div class="product-photo">
+              @if (item.imageUrl) {
+                <img [src]="imageSource(item.imageUrl)" [alt]="item.productName" (error)="photo.hidden = true" #photo>
+              }
+              <span class="photo-fallback">No image</span>
+            </div>
+            <div class="product-info">
+              <strong>{{ item.productName }}</strong>
+              <p>Quantity: {{ item.quantity }}</p>
+              <strong>{{ item.lineTotal | currency:(currentOrder.currencyCode || 'CAD') }}</strong>
+            </div>
+            <span class="payment-label" [class.paid]="isPaymentConfirmed()">{{ currentOrder.paymentStatus }}</span>
+          </div>
+        }
+      </section>
       <!-- Order Tracking -->
       <section class="tracking-section">
 
-        <h3>Order Tracking</h3>
+
 
         @if (isCancelled()) {
           <p class="cancelled-message">
@@ -99,48 +117,50 @@
 
       </section>
 
+
+
       <hr>
-
-      <!-- Products -->
-      <section class="products-section">
-
-        <h3>Products ({{ currentOrder.items.length }})</h3>
-
-        @for (item of currentOrder.items; track item.productId) {
-
-          <div class="product-row">
-
-            <div class="product-info">
+      @if (currentOrder.status === 'Delivered' && isPaymentConfirmed()) {
+        <div class="purchase-actions">
+          <button type="button" class="purchase-button" (click)="reviewsOpen = !reviewsOpen" [attr.aria-expanded]="reviewsOpen"><span class="review-star" aria-hidden="true">☆</span> Write a Review</button>
+          <button type="button" class="purchase-button" [disabled]="!!currentOrder.returnStatus || returnBusy" (click)="returnOpen = !returnOpen"><span aria-hidden="true">↶</span> {{ currentOrder.returnStatus || 'Return Order' }}</button>
+        </div>
+        @if (reviewsOpen) {
+          @for (item of currentOrder.items; track item.productId) {
+            <div class="purchase-review">
               <strong>{{ item.productName }}</strong>
-
-              <p>
-                {{ item.unitPrice | currency:(currentOrder.currencyCode || 'CAD') }}
-                × {{ item.quantity }}
-              </p>
-            </div>
-
-            <strong>
-              {{ item.lineTotal | currency:(currentOrder.currencyCode || 'CAD') }}
-            </strong>
-
-          </div>
-          @if (currentOrder.status === 'Delivered' && isPaymentConfirmed()) {
-            <details class="purchase-review">
-              <summary>Write a Review — {{ item.productName }}</summary>
               <app-customer-reviews [productId]="item.productId" />
-            </details>
+            </div>
           }
         }
-        @if (currentOrder.status === 'Delivered' && isPaymentConfirmed()) {
-          <a routerLink="/contact-us" [queryParams]="{ returnOrder: currentOrder.id }" class="back-link">Request Return via Support</a>
-          <p>Return eligibility will be reviewed by support. No automatic refund is issued.</p>
+        @if (returnOpen && !currentOrder.returnStatus) {
+          <div class="return-form">
+            <label for="return-reason">Reason for return</label>
+            <textarea id="return-reason" [(ngModel)]="returnReason" maxlength="1000" rows="3"></textarea>
+            <div class="purchase-actions">
+              <button type="button" class="purchase-button" [disabled]="returnBusy" (click)="returnOpen = false">Cancel</button>
+              <button type="button" class="details-button" [disabled]="returnBusy || !returnReason.trim()" (click)="requestReturn()">{{ returnBusy ? 'Submitting…' : 'Confirm Return' }}</button>
+            </div>
+            @if (returnError) { <p role="alert">{{ returnError }}</p> }
+          </div>
         }
-      </section>
-
+        @if (currentOrder.returnStatus) {
+          <section class="return-form" aria-live="polite">
+            <h3>Return Tracking</h3>
+            <div class="status-timeline">
+              @for (stage of ['Requested','Approved','Returned','Refunded']; track stage; let i = $index) {
+                <div class="timeline-step" [class.completed]="i === 0"><div class="timeline-marker">{{ i === 0 ? '✓' : i + 1 }}</div><span>{{ stage }}</span></div>
+              }
+            </div>
+            <p>Return requested. Awaiting approval.</p>
+            @if (currentOrder.returnEmailStatus === 'Failed' || currentOrder.returnEmailStatus === 'Pending') { <p>Return saved. Support email has not been confirmed.</p> }
+          </section>
+        }
+      }
+      <a class="details-button" href="#order-shipping" (click)="scrollToDetails($event)">View Order Details</a>
       <hr>
-
       <!-- Shipping Address -->
-      <section class="shipping-section">
+      <section class="shipping-section" id="order-shipping">
 
         <h3>Shipping Address</h3>
 

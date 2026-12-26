@@ -21,6 +21,7 @@ export interface ShippingAddress {
 }
 
 export interface OrderItemResponse {
+  imageUrl?: string | null;
   productId: string;
   productName: string;
   unitPrice: number;
@@ -29,6 +30,11 @@ export interface OrderItemResponse {
 }
 
 export interface OrderResponse {
+  orderNumber?: string;
+  returnStatus?: string | null;
+  returnReason?: string | null;
+  returnRequestedAtUtc?: string | null;
+  returnEmailStatus?: string | null;
   id: string;
   customerName: string;
   email: string;

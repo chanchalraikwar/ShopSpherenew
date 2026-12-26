@@ -38,6 +38,10 @@ export class OrderService {
     );
   }
 
+  requestReturn(orderId: string, reason: string): Observable<OrderResponse> {
+    return this.http.post<OrderResponse>(`${this.apiUrl}/${encodeURIComponent(orderId)}/return`, { reason });
+  }
+
   getOrderById(orderId: string): Observable<OrderResponse> {
     return this.http.get<OrderResponse>(
       `${this.apiUrl}/${encodeURIComponent(orderId)}`

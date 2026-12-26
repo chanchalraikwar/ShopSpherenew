@@ -17,6 +17,8 @@ import {
   RouterLink
 } from '@angular/router';
 
+import { FormsModule } from '@angular/forms';
+import { API_ORIGIN } from '../../../../core/config/api.config';
 import { CustomerReviews } from '../../../products/components/customer-reviews';
 import { OrderService } from '../../../../core/services/order.service';
 import { OrderResponse } from '../../../../core/models/order.model';
@@ -26,6 +28,7 @@ import { OrderResponse } from '../../../../core/models/order.model';
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     CurrencyPipe,
     DatePipe,
     RouterLink,
@@ -41,6 +44,30 @@ export class OrderDetail implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   order: OrderResponse | null = null;
+
+  reviewsOpen = false;
+  returnOpen = false;
+  returnReason = '';
+  returnBusy = false;
+  returnError = '';
+  imageSource(url: string | null | undefined): string {
+    if (!url) return '';
+    return url.startsWith('/') ? API_ORIGIN + url : url;
+  }
+  requestReturn(): void {
+    if (!this.order || this.returnBusy || this.order.returnStatus || !this.returnReason.trim()) return;
+    this.returnBusy = true;
+    this.returnError = '';
+    this.orderService.requestReturn(this.order.id, this.returnReason.trim()).subscribe({
+      next: order => { this.order = order; this.returnBusy = false; this.returnOpen = false; this.cdr.detectChanges(); },
+      error: err => { this.returnBusy = false; this.returnError = err.error?.message || 'Unable to submit return. Refresh to check whether it was saved.'; this.cdr.detectChanges(); }
+    });
+  }
+
+  scrollToDetails(event: Event): void {
+    event.preventDefault();
+    document.getElementById('order-shipping')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   loading = true;
   errorMessage = '';

@@ -86,8 +86,8 @@
 
               <span
                 class="status"
-                [ngClass]="getStatusClass(order.status)">
-                {{ order.status }}
+                [ngClass]="getStatusClass(order.returnStatus || order.status)">
+                {{ order.returnStatus || order.status }}
               </span>
 
               <span class="payment-status">
