@@ -18,6 +18,8 @@ export interface Product {
   // Basic product information
 
   id: string;
+  averageRating?: number;
+  reviewCount?: number;
   name: string;
   description: string;
   price: number;

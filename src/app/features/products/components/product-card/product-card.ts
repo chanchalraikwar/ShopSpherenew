@@ -1,3 +1,4 @@
+import { StarRating } from '../star-rating';
 import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import { Component, Input, inject } from '@angular/core';
@@ -10,7 +11,7 @@ import { CartService } from '../../../cart/services/cart.service';
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [LocalizedPricePipe,CurrencyPipe, RouterLink],
+  imports: [StarRating,LocalizedPricePipe,CurrencyPipe, RouterLink],
   templateUrl: './product-card.html',
   styleUrl: './product-card.scss'
 })

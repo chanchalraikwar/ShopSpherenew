@@ -71,6 +71,7 @@
       </span>
 
       <h1>{{ item.name }}</h1>
+<app-star-rating [rating]="item.averageRating ?? 0" [count]="item.reviewCount ?? 0" />
 
       <div class="product-meta">
         <span class="new-product-label">ShopSphere selection</span>
@@ -239,6 +240,8 @@
     </div>
 
   </section>
+
+  <app-customer-reviews [productId]="item.id" />
 
   <!-- Related Products -->
   @if (relatedProducts().length > 0) {

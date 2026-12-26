@@ -199,6 +199,7 @@
             [routerLink]="['/products', product.id]">
             {{ product.name }}
           </a>
+          <app-star-rating [rating]="product.averageRating ?? 0" [count]="product.reviewCount ?? 0" />
 
           <p class="product-description">
             {{ product.description }}
@@ -342,6 +343,7 @@
             [routerLink]="['/products', product.id]">
             {{ product.name }}
           </a>
+          <app-star-rating [rating]="product.averageRating ?? 0" [count]="product.reviewCount ?? 0" />
 
           <p class="product-description">
             {{ product.description }}

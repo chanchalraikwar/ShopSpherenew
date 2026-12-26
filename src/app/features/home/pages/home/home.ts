@@ -15,6 +15,7 @@ import { Subscription } from 'rxjs';
 
 import { LocalizationService } from '../../../../core/localization/localization.service';
 import { RegionSelector } from '../../../../core/localization/region-selector';
+import { StarRating } from '../../../products/components/star-rating';
 import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import {
@@ -28,7 +29,7 @@ import { CartService } from '../../../cart/services/cart.service';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [
+  imports: [StarRating,
     RegionSelector,
     LocalizedPricePipe,
     CommonModule,

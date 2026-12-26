@@ -1,3 +1,5 @@
+import { CustomerReviews } from '../../components/customer-reviews';
+import { StarRating } from '../../components/star-rating';
 import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import {
@@ -21,7 +23,7 @@ import { CartService } from '../../../cart/services/cart.service';
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [LocalizedPricePipe,
+  imports: [CustomerReviews, StarRating,LocalizedPricePipe,
     CommonModule,
     CurrencyPipe,
     RouterLink
