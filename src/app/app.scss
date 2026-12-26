@@ -1781,7 +1781,7 @@
 .header-search button { border-radius:40px; background:#b83c1d; }
 .header-search button:hover { background:#963018; }
 .main-navigation { border:0; }
-.nav-links > a,.nav-links > .track-order-link,.dropdown-trigger,.role-trigger,.guest-trigger,.mobile-menu-button { color:#fff; }
+.nav-links > a,.nav-links > .track-order-link,.dropdown-trigger,.role-trigger,.guest-trigger { color:#fff; }
 .nav-links > a:hover,.nav-links > a.active,.dropdown-trigger:hover,.dropdown-trigger.menu-active { color:#ffd0be; }
 .nav-links > a::after,.dropdown-trigger::after { background:#f45d32; }
 .cart-count { background:#b83c1d; color:white; }
@@ -1790,3 +1790,11 @@
 
 .nav-account .register-link,.nav-account .logout-button,.nav-account .guest-logout-button,.nav-account .session-loading-label { color:#fff; }
 @media(max-width:1100px){ .nav-links.mobile-open { background:#202124; } .nav-links > a:hover,.nav-links > a.active,.nav-links .dropdown-trigger:hover,.nav-links .dropdown-trigger.menu-active { background:#fbe7db; color:#202124; } }
+
+/* Keep the mobile navigation label and icon readable on its white background. */
+.mobile-menu-button,
+.mobile-menu-button:hover,
+.mobile-menu-button:focus-visible,
+.mobile-menu-button span {
+  color: #202124;
+}
