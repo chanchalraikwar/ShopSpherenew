@@ -176,19 +176,14 @@ export class GuestOrderHistory implements OnInit {
     ).length
   );
 
-  readonly pagePaidTotal = computed(() =>
-
-    this.orders()
-
-      .filter(order => this.isPaid(order))
-
-      .reduce(
-
-        (total, order) => total + order.total,
-
-        0
-      )
-  );
+  readonly pagePaidTotals = computed(() => {
+    const totals = new Map<string, number>();
+    for (const order of this.orders().filter(o => this.isPaid(o))) {
+      const currency = order.currencyCode || 'CAD';
+      totals.set(currency, (totals.get(currency) ?? 0) + order.total);
+    }
+    return Array.from(totals, ([currency, total]) => ({ currency, total }));
+  });
 
   readonly hasOrders = computed(() =>
 
@@ -1003,7 +998,7 @@ export class GuestOrderHistory implements OnInit {
   goToTracking(): void {
 
     void this.router.navigate([
-      '/guest/track-order'
+      '/guest/recover-order'
     ]);
   }
 

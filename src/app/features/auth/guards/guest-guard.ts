@@ -42,7 +42,7 @@ export const guestGuard: CanActivateFn = (
 
   if (authService.isRegisteredUser()) {
 
-    return router.createUrlTree(['/products']);
+    return router.createUrlTree(['/orders']);
   }
 
   // ========================================

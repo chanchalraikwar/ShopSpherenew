@@ -504,6 +504,9 @@
 
           </div>
 
+          <p>Your guest orders are available automatically while your guest session is active.</p>
+          <details>
+            <summary>Optional recovery details for an expired guest session</summary>
           @if (guestTrackingInfo(); as tracking) {
 
             <div class="tracking-notice">
@@ -629,6 +632,8 @@
             </div>
 
           }
+
+          </details>
 
           <button
             type="button"

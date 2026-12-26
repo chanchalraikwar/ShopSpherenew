@@ -86,9 +86,7 @@
 
           <p>
             You are shopping as a guest.
-            Save your order number and private tracking
-            token to access your orders after this
-            session expires.
+            Your orders for this session appear automatically. No tracking token is needed.
           </p>
 
         </div>
@@ -96,9 +94,9 @@
         <button
           type="button"
           class="track-order-button"
-          (click)="goToTracking()">
+          (click)="loadOrders()" [disabled]="isBusy()">
 
-          Track an Order
+          Refresh Orders
 
         </button>
 
@@ -155,7 +153,7 @@
             class="secondary-button"
             (click)="goToTracking()">
 
-            Track Existing Order
+            Recover Previous Order
 
           </button>
 
@@ -429,7 +427,9 @@
 
             <strong class="paid-total">
 
-              {{ pagePaidTotal() | currency:'CAD' }}
+              @for (entry of pagePaidTotals(); track entry.currency) {
+                <span>{{ entry.total | currency:entry.currency }} </span>
+              } @empty { <span>—</span> }
 
             </strong>
 
@@ -542,7 +542,7 @@
               class="secondary-button"
               (click)="goToTracking()">
 
-              Track a Previous Order
+              Recover a Previous Order
 
             </button>
 
@@ -650,7 +650,7 @@
 
                         <span class="product-unit-price">
 
-                          {{ item.unitPrice | currency:'CAD' }}
+                          {{ item.unitPrice | currency:(order.currencyCode || 'CAD') }}
                           each
 
                         </span>
@@ -659,7 +659,7 @@
 
                       <strong class="product-total">
 
-                        {{ item.lineTotal | currency:'CAD' }}
+                        {{ item.lineTotal | currency:(order.currencyCode || 'CAD') }}
 
                       </strong>
 
@@ -715,7 +715,7 @@
 
                     <strong>
 
-                      {{ order.total | currency:'CAD' }}
+                      {{ order.total | currency:(order.currencyCode || 'CAD') }}
 
                     </strong>
 
@@ -1014,12 +1014,10 @@
 
       <div class="tracking-help-content">
 
-        <h2>Need to Track a Previous Guest Order?</h2>
+        <h2>Need to Recover an Older Guest Order?</h2>
 
         <p>
-          You can track an existing order using
-          your saved order number and private tracking
-          token, even after your guest session expires.
+          Orders from expired guest sessions require the original recovery credentials. This is optional and is not needed for current orders.
         </p>
 
         <div class="tracking-requirements">
@@ -1037,7 +1035,7 @@
         class="primary-button"
         (click)="goToTracking()">
 
-        Track Guest Order
+        Recover Older Order
 
       </button>
 
@@ -1079,7 +1077,7 @@
 
           Existing guest orders are not automatically
           transferred to a newly registered account.
-          Keep your guest tracking credentials.
+          Keep your recovery details if you need access after the session expires.
 
         </small>
 

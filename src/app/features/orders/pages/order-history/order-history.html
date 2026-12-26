@@ -3,7 +3,8 @@
 
   <div class="page-header">
     <h2>My Orders</h2>
-    <p>View and track your purchases.</p>
+    <p>View and track all your purchases.</p>
+    <button type="button" class="details-button" (click)="loadOrders()" [disabled]="loading">Refresh orders</button>
   </div>
 
   @if (loading) {
@@ -74,6 +75,11 @@
 
           </div>
 
+          <div class="order-products">
+            @for (item of order.items; track $index) {
+              <p>{{ item.productName }} × {{ item.quantity }} — {{ item.lineTotal | currency:(order.currencyCode || 'CAD') }}</p>
+            }
+          </div>
           <div class="order-footer">
 
             <div class="statuses">

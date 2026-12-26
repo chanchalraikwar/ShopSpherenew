@@ -1,5 +1,6 @@
 
 import { Routes } from '@angular/router';
+import { orderTrackingGuard } from './features/auth/guards/order-tracking.guard';
 
 // HOME
 
@@ -183,13 +184,17 @@ export const routes: Routes = [
   // ==========================================
   // PUBLIC GUEST ORDER TRACKING
   //
-  // No authentication required.
-  // Order number and private tracking token
-  // are validated by the backend.
+  // Redirect to the authenticated account or guest order history.
+  // Legacy token recovery remains available separately.
   // ==========================================
 
   {
     path: 'guest/track-order',
+    canActivate: [orderTrackingGuard],
+    component: GuestOrderHistory
+  },
+  {
+    path: 'guest/recover-order',
     component: GuestOrderTracking
   },
 
