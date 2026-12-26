@@ -77,7 +77,19 @@
 
           <div class="order-products">
             @for (item of order.items; track $index) {
-              <p>{{ item.productName }} × {{ item.quantity }} — {{ item.lineTotal | currency:(order.currencyCode || 'CAD') }}</p>
+              <div class="history-product">
+                <div class="history-photo">
+                  <span>No image</span>
+                  @if (item.imageUrl) {
+                    <img #photo [src]="imageSource(item.imageUrl)" [alt]="item.productName" loading="lazy" (error)="photo.hidden = true">
+                  }
+                </div>
+                <div class="history-product-info">
+                  <strong>{{ item.productName }}</strong>
+                  <span>Quantity: {{ item.quantity }}</span>
+                  <strong>{{ item.lineTotal | currency:(order.currencyCode || 'CAD') }}</strong>
+                </div>
+              </div>
             }
           </div>
           <div class="order-footer">
@@ -124,7 +136,9 @@
 
               @if (order.status === 'Delivered' && order.paymentStatus === 'Paid') {
                 <a [routerLink]="['/orders', order.id]" class="details-button">Write a Review</a>
-                <a routerLink="/contact-us" [queryParams]="{ returnOrder: order.id }" class="details-button">Request Return via Support</a>
+                @if (!order.returnStatus) {
+                  <a [routerLink]="['/orders', order.id]" class="details-button">Return Order</a>
+                }
               }
               <a
                 [routerLink]="['/orders', order.id]"

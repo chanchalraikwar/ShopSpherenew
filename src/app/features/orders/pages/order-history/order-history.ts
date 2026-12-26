@@ -1,3 +1,4 @@
+import { API_ORIGIN } from '../../../../core/config/api.config';
 
 import {
   Component,
@@ -34,6 +35,10 @@ import {
   styleUrl: './order-history.scss'
 })
 export class OrderHistory implements OnInit {
+  imageSource(url: string): string {
+    return url.startsWith('/') ? API_ORIGIN + url : url;
+  }
+
 
   private readonly orderService = inject(OrderService);
   private readonly router = inject(Router);
