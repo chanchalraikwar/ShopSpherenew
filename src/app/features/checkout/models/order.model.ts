@@ -123,6 +123,8 @@ export interface OrderItemResponse {
 // ==========================================
 
 export interface OrderResponse {
+  countryCode?: string;
+  currencyCode?: string;
 
   // Order identification
 

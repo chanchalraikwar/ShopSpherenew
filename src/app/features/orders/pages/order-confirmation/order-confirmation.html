@@ -769,7 +769,7 @@
 
                 <span class="product-unit-price">
 
-                  {{ item.unitPrice | currency:'CAD' }} each
+                  {{ item.unitPrice | currency:(currentOrder.currencyCode || 'CAD') }} each
 
                 </span>
 
@@ -777,7 +777,7 @@
 
               <strong class="product-total">
 
-                {{ item.lineTotal | currency:'CAD' }}
+                {{ item.lineTotal | currency:(currentOrder.currencyCode || 'CAD') }}
 
               </strong>
 
@@ -807,7 +807,7 @@
 
             <strong>
 
-              {{ currentOrder.subtotal | currency:'CAD' }}
+              {{ currentOrder.subtotal | currency:(currentOrder.currencyCode || 'CAD') }}
 
             </strong>
 
@@ -829,7 +829,7 @@
 
               <strong>
 
-                {{ currentOrder.shippingCost | currency:'CAD' }}
+                {{ currentOrder.shippingCost | currency:(currentOrder.currencyCode || 'CAD') }}
 
               </strong>
 
@@ -843,7 +843,7 @@
 
             <strong>
 
-              {{ currentOrder.tax | currency:'CAD' }}
+              {{ currentOrder.tax | currency:(currentOrder.currencyCode || 'CAD') }}
 
             </strong>
 
@@ -855,7 +855,7 @@
 
             <strong>
 
-              {{ currentOrder.total | currency:'CAD' }}
+              {{ currentOrder.total | currency:(currentOrder.currencyCode || 'CAD') }}
 
             </strong>
 
@@ -911,7 +911,7 @@
               </svg>
 
               Pay Now —
-              {{ currentOrder.total | currency:'CAD' }}
+              {{ currentOrder.total | currency:(currentOrder.currencyCode || 'CAD') }}
 
             }
 

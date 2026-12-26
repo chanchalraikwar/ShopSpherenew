@@ -603,8 +603,7 @@
 
                   <strong class="price-cell">
 
-                    {{ product.price
-                      | currency:'CAD':'symbol':'1.2-2' }}
+                    {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
 
                   </strong>
 
@@ -1040,8 +1039,7 @@
 
                 <strong class="details-price">
 
-                  {{ product.price
-                    | currency:'CAD':'symbol':'1.2-2' }}
+                  {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
 
                 </strong>
 
@@ -1441,8 +1439,7 @@
 
               <small>
 
-                {{ product.price
-                  | currency:'CAD':'symbol':'1.2-2' }}
+                {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
 
                 · {{ product.stockQuantity }} units
 

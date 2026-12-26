@@ -526,9 +526,9 @@
 
                 <div class="form-field">
 
-                  <label for="productPrice">
+                  <label for="productCountry">Product country *</label><select id="productCountry" formControlName="countryCode" (change)="productForm.controls.price.setValue(0)">@for(c of region.countries; track c.code){<option [value]="c.code">{{c.name}}</option>}</select><label for="productPrice">
 
-                    Selling Price (CAD)
+                    Selling Price ({{region.currencyFor(productForm.controls.countryCode.value)}})
                     <span class="required">*</span>
 
                   </label>
@@ -536,7 +536,7 @@
                   <div class="input-group">
 
                     <span class="input-prefix">
-                      CA$
+                      {{region.currencyFor(productForm.controls.countryCode.value)}}
                     </span>
 
                     <input
@@ -567,7 +567,7 @@
                     } @else {
 
                       <span class="field-hint">
-                        Enter the selling price in Canadian dollars.
+                        Enter the selling price in the selected country currency.
                       </span>
 
                     }
@@ -925,7 +925,7 @@
                 <strong class="preview-price">
 
                   {{ (productForm.controls.price.value || 0)
-                    | currency:'CAD':'symbol':'1.2-2' }}
+                    | currency:region.currencyFor(productForm.controls.countryCode.value) }}
 
                 </strong>
 

@@ -130,7 +130,7 @@
 
             <div class="field">
 
-              <label for="price">Price (CAD) *</label>
+              <label for="productCountry">Product country *</label><select id="productCountry" name="countryCode" [(ngModel)]="product.countryCode" (ngModelChange)="product.price = 0">@for(c of region.countries; track c.code){<option [value]="c.code">{{c.name}}</option>}</select><label for="price">Price ({{region.currencyFor(product.countryCode)}}) *</label>
 
               <input
                 id="price"

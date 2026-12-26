@@ -1,3 +1,4 @@
+import { LocalizedPricePipe } from '../../../../../core/localization/localized-price.pipe';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -9,7 +10,7 @@ import { ProductService } from '../../../../../core/services/product.service';
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, DatePipe, RouterLink],
+  imports: [LocalizedPricePipe,CommonModule,   DatePipe, RouterLink],
   templateUrl: './admin-products.html',
   styleUrl: './admin-products.scss'
 })

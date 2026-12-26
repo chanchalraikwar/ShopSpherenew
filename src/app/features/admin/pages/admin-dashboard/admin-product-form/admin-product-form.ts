@@ -1,3 +1,5 @@
+import { LocalizationService } from '../../../../../core/localization/localization.service';
+import { AdminProductService } from '../../../../../core/services/admin-product.service';
 
 import {
   Component,
@@ -51,7 +53,10 @@ export class AdminProductForm implements OnInit, OnDestroy {
     'Other'
   ];
 
+  readonly region = inject(LocalizationService);
+  private readonly adminProducts = inject(AdminProductService);
   product = {
+    countryCode: this.region.country(),
     name: '',
     description: '',
     price: 0,
@@ -97,7 +102,7 @@ export class AdminProductForm implements OnInit, OnDestroy {
     this.loading = true;
     this.errorMessage = '';
 
-    this.productService.getProductById(id).subscribe({
+    this.adminProducts.getProductById(id).subscribe({
 
       next: (data: Product) => {
 
@@ -107,6 +112,7 @@ export class AdminProductForm implements OnInit, OnDestroy {
           name: data.name,
           description: data.description ?? '',
           price: data.price,
+          countryCode: data.countryCode || "CA",
           category: data.category,
           imageUrl: data.imageUrl ?? '',
           stockQuantity: data.stockQuantity,
@@ -287,6 +293,7 @@ export class AdminProductForm implements OnInit, OnDestroy {
       description: this.product.description.trim(),
 
       price: Number(this.product.price),
+      countryCode: this.product.countryCode,
 
       category: this.product.category,
 

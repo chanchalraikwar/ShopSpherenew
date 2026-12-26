@@ -137,7 +137,7 @@
             </td>
 
             <td class="price">
-              {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
+              {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
             </td>
 
             <td>

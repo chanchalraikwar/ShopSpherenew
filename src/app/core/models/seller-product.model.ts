@@ -51,6 +51,8 @@ export interface CreateSellerProductRequest {
   name: string;
   description: string;
   price: number;
+  countryCode?: string;
+  currencyCode?: string;
   category: string;
   imageUrl: string;
   imageUrls?: string[];

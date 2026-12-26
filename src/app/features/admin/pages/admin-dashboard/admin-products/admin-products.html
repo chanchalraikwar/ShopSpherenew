@@ -59,7 +59,7 @@
               </td>
 
               <td>{{ product.category }}</td>
-              <td>{{ product.price | currency:'CAD' }}</td>
+              <td>{{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}</td>
               <td>
                 <span
                   class="stock"

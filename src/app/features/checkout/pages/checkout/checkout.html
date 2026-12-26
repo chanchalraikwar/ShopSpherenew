@@ -623,15 +623,7 @@
                 Country *
               </label>
 
-              <input
-                id="country"
-                type="text"
-                formControlName="country"
-                placeholder="Canada"
-                autocomplete="country-name"
-                maxlength="100"
-                [readOnly]="isBusy()"
-              />
+              <select id="country" formControlName="country" autocomplete="country-name"><option [value]="localization.countryName()">{{localization.countryName()}}</option></select>
 
               @if (
                 controls.country.touched &&
@@ -775,7 +767,7 @@
 
                 <span class="summary-unit-price">
 
-                  {{ item.product.price | currency:'CAD' }}
+                  {{ item.product.price | currency:localization.currency() }}
                   each
 
                 </span>
@@ -786,7 +778,7 @@
 
                 {{
                   item.product.price * item.quantity
-                    | currency:'CAD'
+                    | currency:localization.currency()
                 }}
 
               </strong>
@@ -807,7 +799,7 @@
 
             <strong>
 
-              {{ cartService.subtotal() | currency:'CAD' }}
+              {{ cartService.subtotal() | currency:localization.currency() }}
 
             </strong>
 
@@ -837,7 +829,7 @@
 
           <strong>
 
-            {{ cartService.subtotal() | currency:'CAD' }}
+            {{ cartService.subtotal() | currency:localization.currency() }}
 
           </strong>
 
@@ -845,7 +837,7 @@
 
         <p class="summary-disclaimer">
 
-          All prices are in Canadian dollars (CAD).
+          All prices are in {{localization.currency()}}.
           Final totals are confirmed by the server.
 
         </p>

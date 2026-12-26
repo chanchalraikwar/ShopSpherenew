@@ -1,5 +1,6 @@
 
 <div class="home-page">
+  <app-region-selector />
 
   <!-- Hero -->
   <!-- <section class="hero-section">
@@ -208,7 +209,7 @@
             <div class="price-block">
               <small>PRICE</small>
               <strong class="product-price">
-                {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
+                {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
               </strong>
             </div>
 
@@ -351,7 +352,7 @@
             <div class="price-block">
               <small>PRICE</small>
               <strong class="product-price">
-                {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
+                {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
               </strong>
             </div>
 

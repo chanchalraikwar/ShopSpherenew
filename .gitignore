@@ -67,3 +67,5 @@ appsettings.Production.json
 
 # Logs
 *.log
+.vercel
+.env*

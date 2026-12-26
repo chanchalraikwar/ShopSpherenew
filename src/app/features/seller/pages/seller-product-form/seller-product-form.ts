@@ -1,3 +1,4 @@
+import { LocalizationService } from '../../../../core/localization/localization.service';
 
 import { ProductService } from '../../../../core/services/product.service';
 import { CommonModule } from '@angular/common';
@@ -260,7 +261,9 @@ export class SellerProductForm implements OnInit {
   // REACTIVE FORM
   // ==========================================
 
+  readonly region = inject(LocalizationService);
   readonly productForm = this.fb.nonNullable.group({
+    countryCode: [this.region.country(), Validators.required],
 
     name: [
       '',
@@ -418,6 +421,7 @@ export class SellerProductForm implements OnInit {
             category:
               product.category ?? '',
 
+            countryCode: product.countryCode || "CA",
             price:
               product.price ?? 0,
 
@@ -590,6 +594,7 @@ export class SellerProductForm implements OnInit {
       category:
         formValue.category.trim(),
 
+      countryCode: formValue.countryCode,
       price:
         Number(formValue.price),
 
@@ -869,6 +874,7 @@ export class SellerProductForm implements OnInit {
         category:
           product.category,
 
+        countryCode: product.countryCode || "CA",
         price:
           product.price,
 
@@ -890,6 +896,7 @@ export class SellerProductForm implements OnInit {
 
         category: '',
 
+        countryCode: this.region.country(),
         price: 0,
 
         stockQuantity: 0,

@@ -68,7 +68,7 @@
             <div>
               <span class="label">Total</span>
               <strong>
-                {{ order.total | currency:'CAD' }}
+                {{ order.total | currency:(order.currencyCode || 'CAD') }}
               </strong>
             </div>
 

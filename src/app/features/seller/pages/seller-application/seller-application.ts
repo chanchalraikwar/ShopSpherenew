@@ -1,3 +1,4 @@
+import { LocalizationService } from '../../../../core/localization/localization.service';
 import { CommonModule } from '@angular/common';
 
 import {
@@ -37,6 +38,7 @@ import {
   styleUrl: './seller-application.css'
 })
 export class SellerApplication implements OnInit {
+  readonly localization = inject(LocalizationService);
 
   private readonly sellerService = inject(SellerService);
   private readonly authService = inject(AuthService);
@@ -95,7 +97,7 @@ export class SellerApplication implements OnInit {
       city: '',
       province: '',
       postalCode: '',
-      country: 'Canada'
+      country: this.localization.countryName()
     };
   }
 

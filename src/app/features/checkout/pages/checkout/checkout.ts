@@ -1,3 +1,4 @@
+import { LocalizationService } from '../../../../core/localization/localization.service';
 
 import {
   Component,
@@ -61,6 +62,7 @@ import {
   styleUrl: './checkout.scss'
 })
 export class Checkout {
+  readonly localization = inject(LocalizationService);
 
   // ==========================================
   // DEPENDENCY INJECTION
@@ -222,7 +224,7 @@ export class Checkout {
       ],
 
       country: [
-        'Canada',
+        this.localization.countryName(),
         [
           Validators.required,
           Validators.maxLength(100)

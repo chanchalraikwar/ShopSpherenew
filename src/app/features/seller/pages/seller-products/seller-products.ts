@@ -1,3 +1,4 @@
+import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import { CommonModule } from '@angular/common';
 
@@ -50,7 +51,7 @@ type ProductStatusFilter =
 @Component({
   selector: 'app-seller-products',
   standalone: true,
-  imports: [
+  imports: [LocalizedPricePipe,
     CommonModule,
     FormsModule
   ],

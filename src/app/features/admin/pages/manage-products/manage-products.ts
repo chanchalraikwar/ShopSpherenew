@@ -1,3 +1,4 @@
+import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
@@ -14,7 +15,7 @@ import { ProductService } from '../../../../core/services/product.service';
 @Component({
   selector: 'app-manage-products',
   standalone: true,
-  imports: [
+  imports: [LocalizedPricePipe,
     CommonModule,
     FormsModule,
     CurrencyPipe

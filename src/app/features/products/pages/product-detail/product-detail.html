@@ -79,7 +79,7 @@
       </div>
 
       <div class="product-price">
-        {{ item.price | currency:'CAD':'symbol-narrow':'1.2-2' }}
+        {{ item.price | localizedPrice: (item.currencyCode || 'CAD') }}
       </div>
 
       <div class="price-caption">
@@ -270,7 +270,7 @@
               <span>{{ related.category }}</span>
               <h3>{{ related.name }}</h3>
               <strong>
-                {{ related.price | currency:'CAD':'symbol-narrow':'1.2-2' }}
+                {{ related.price | localizedPrice: (related.currencyCode || 'CAD') }}
               </strong>
             </div>
 

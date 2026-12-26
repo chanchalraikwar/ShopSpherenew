@@ -1,3 +1,4 @@
+import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import { Component, Input, inject } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
@@ -9,7 +10,7 @@ import { CartService } from '../../../cart/services/cart.service';
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [CurrencyPipe, RouterLink],
+  imports: [LocalizedPricePipe,CurrencyPipe, RouterLink],
   templateUrl: './product-card.html',
   styleUrl: './product-card.scss'
 })

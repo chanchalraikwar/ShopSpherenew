@@ -1,3 +1,4 @@
+import { RegionSelector } from './core/localization/region-selector';
 
 import {
   Component,
@@ -62,7 +63,7 @@ type MenuType =
 
   standalone: true,
 
-  imports: [
+  imports: [RegionSelector,
     FormsModule,
     RouterLink,
     RouterLinkActive,

@@ -1,3 +1,4 @@
+import { LocalizationService } from '../localization/localization.service';
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -14,12 +15,13 @@ import {
 })
 export class ProductService {
 
+  private readonly region = inject(LocalizationService);
   private readonly http = inject(HttpClient);
   //private readonly apiUrl = '/api/products';
   private readonly apiUrl = `${API_BASE_URL}/products`;
 
   getProducts(query: ProductQuery = {}): Observable<ProductResponse> {
-    let params = new HttpParams();
+    let params = new HttpParams().set('countryCode', this.region.country());
 
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
@@ -31,7 +33,7 @@ export class ProductService {
   }
 
   getProductById(id: string): Observable<Product> {
-    return this.http.get<Product>(`${this.apiUrl}/${id}`);
+    return this.http.get<Product>(`${this.apiUrl}/${id}`, {params: {countryCode:this.region.country()}});
   }
 
   createProduct(product: Partial<Product>): Observable<Product> {

@@ -74,7 +74,7 @@
                 </h3>
 
                 <p class="unit-price">
-                  {{ item.product.price | currency:'CAD' }} each
+                  {{ item.product.price | localizedPrice: (item.product.currencyCode || 'CAD') }} each
                 </p>
 
                 @if (!item.product.isActive || item.product.stockQuantity === 0) {
@@ -129,7 +129,7 @@
               <div class="item-total">
                 <span class="total-label">Total</span>
                 <strong>
-                  {{ item.product.price * item.quantity | currency:'CAD' }}
+                  {{ item.product.price * item.quantity | localizedPrice }}
                 </strong>
               </div>
             </article>
@@ -151,7 +151,7 @@
         <div class="summary-details">
           <div class="summary-row">
             <span>Subtotal</span>
-            <strong>{{ cartService.subtotal() | currency:'CAD' }}</strong>
+            <strong>{{ cartService.subtotal() | localizedPrice }}</strong>
           </div>
 
           <div class="summary-row">
@@ -167,7 +167,7 @@
 
         <div class="summary-total">
           <span>Estimated subtotal</span>
-          <strong>{{ cartService.subtotal() | currency:'CAD' }}</strong>
+          <strong>{{ cartService.subtotal() | localizedPrice }}</strong>
         </div>
 
         @if (canCheckout()) {

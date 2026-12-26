@@ -38,6 +38,8 @@ export interface OrderResponse {
   shippingCost: number;
   tax: number;
   total: number;
+  countryCode?: string;
+currencyCode?: string;
   status: string;
   paymentStatus: string;
   createdAtUtc: string;

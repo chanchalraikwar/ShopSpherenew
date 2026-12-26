@@ -522,17 +522,7 @@
                       id="country"
                       name="country"
                       [(ngModel)]="form.country"
-                      required>
-
-                      <option value="Canada">
-                        Canada
-                      </option>
-
-                      <option value="United States">
-                        United States
-                      </option>
-
-                    </select>
+                      required>@for (c of localization.countries; track c.code) { <option [value]="c.name">{{ c.name }}</option> }</select>
 
                   </div>
 

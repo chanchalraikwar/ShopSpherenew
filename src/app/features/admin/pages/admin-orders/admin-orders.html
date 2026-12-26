@@ -95,7 +95,7 @@
                 </td>
 
                 <td class="amount">
-                  {{ order.total | currency:'CAD' }}
+                  {{ order.total | currency:(order.currencyCode || 'CAD') }}
                 </td>
 
                 <td>

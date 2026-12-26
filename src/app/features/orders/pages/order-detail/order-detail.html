@@ -114,13 +114,13 @@
               <strong>{{ item.productName }}</strong>
 
               <p>
-                {{ item.unitPrice | currency:'CAD' }}
+                {{ item.unitPrice | currency:(currentOrder.currencyCode || 'CAD') }}
                 × {{ item.quantity }}
               </p>
             </div>
 
             <strong>
-              {{ item.lineTotal | currency:'CAD' }}
+              {{ item.lineTotal | currency:(currentOrder.currencyCode || 'CAD') }}
             </strong>
 
           </div>
@@ -170,22 +170,22 @@
 
         <div class="summary-row">
           <span>Subtotal</span>
-          <span>{{ currentOrder.subtotal | currency:'CAD' }}</span>
+          <span>{{ currentOrder.subtotal | currency:(currentOrder.currencyCode || 'CAD') }}</span>
         </div>
 
         <div class="summary-row">
           <span>Shipping</span>
-          <span>{{ currentOrder.shippingCost | currency:'CAD' }}</span>
+          <span>{{ currentOrder.shippingCost | currency:(currentOrder.currencyCode || 'CAD') }}</span>
         </div>
 
         <div class="summary-row">
           <span>Tax</span>
-          <span>{{ currentOrder.tax | currency:'CAD' }}</span>
+          <span>{{ currentOrder.tax | currency:(currentOrder.currencyCode || 'CAD') }}</span>
         </div>
 
         <div class="summary-row total">
           <strong>Grand Total</strong>
-          <strong>{{ currentOrder.total | currency:'CAD' }}</strong>
+          <strong>{{ currentOrder.total | currency:(currentOrder.currencyCode || 'CAD') }}</strong>
         </div>
 
         <div class="payment-status">

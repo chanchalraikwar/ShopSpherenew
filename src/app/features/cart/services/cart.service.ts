@@ -1,5 +1,6 @@
+import { LocalizationService } from '../../../core/localization/localization.service';
 
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, signal, inject } from '@angular/core';
 import { Product } from '../../../core/models/product.model';
 import { CartItem } from '../models/cart-item.model';
 
@@ -14,17 +15,18 @@ export class CartService {
     this.loadCart()
   );
 
-  readonly items = this.cartItems.asReadonly();
+  readonly region = inject(LocalizationService);
+  readonly items = computed(() => this.cartItems().filter(i => (i.product.countryCode || "CA") === this.region.country()));
 
   readonly itemCount = computed(() =>
-    this.cartItems().reduce(
+    this.items().reduce(
       (total, item) => total + item.quantity,
       0
     )
   );
 
   readonly subtotal = computed(() =>
-    this.cartItems().reduce(
+    this.items().reduce(
       (total, item) =>
         total + item.product.price * item.quantity,
       0
@@ -32,7 +34,7 @@ export class CartService {
   );
 
   addToCart(product: Product): void {
-    if (!product.isActive || product.stockQuantity <= 0) {
+    if ((product.countryCode || "CA") !== this.region.country() || !product.isActive || product.stockQuantity <= 0) {
       return;
     }
 
@@ -88,7 +90,7 @@ export class CartService {
   }
 
   clearCart(): void {
-    this.cartItems.set([]);
+    this.cartItems.update(items => items.filter(i => (i.product.countryCode || "CA") !== this.region.country()));
     this.saveCart();
   }
 

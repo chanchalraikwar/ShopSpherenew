@@ -1,3 +1,4 @@
+import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 import { CommonModule } from '@angular/common';
 
 import {
@@ -43,7 +44,7 @@ import {
 @Component({
   selector: 'app-seller-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [LocalizedPricePipe,CommonModule],
   templateUrl: './seller-dashboard.html',
   styleUrl: './seller-dashboard.css'
 })

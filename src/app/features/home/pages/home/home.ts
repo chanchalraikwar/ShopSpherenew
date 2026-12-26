@@ -1,15 +1,21 @@
-
 import {
   Component,
-  OnInit,
   computed,
   inject,
-  signal
+  signal,
+  effect,
+  untracked,
+  DestroyRef
 } from '@angular/core';
 
-import { CommonModule, CurrencyPipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+
+import { LocalizationService } from '../../../../core/localization/localization.service';
+import { RegionSelector } from '../../../../core/localization/region-selector';
+import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import {
   Product,
@@ -23,18 +29,24 @@ import { CartService } from '../../../cart/services/cart.service';
   selector: 'app-home',
   standalone: true,
   imports: [
+    RegionSelector,
+    LocalizedPricePipe,
     CommonModule,
-    CurrencyPipe,
     FormsModule,
     RouterLink
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })
-export class Home implements OnInit {
+export class Home {
+
+  readonly region = inject(LocalizationService);
 
   private readonly productService = inject(ProductService);
   private readonly cartService = inject(CartService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private productSubscription?: Subscription;
 
   readonly products = signal<Product[]>([]);
   readonly loading = signal(true);
@@ -70,40 +82,84 @@ export class Home implements OnInit {
     this.products().slice(0, 3)
   );
 
-  ngOnInit(): void {
-    this.loadProducts();
+  constructor() {
+
+    // Load initially and whenever the country changes.
+    effect(() => {
+      const country = this.region.country();
+
+      console.log('Selected country:', country);
+
+      untracked(() => {
+        this.selectedCategory.set('All');
+        this.loadProducts(this.searchTerm().trim());
+      });
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.productSubscription?.unsubscribe();
+    });
   }
 
   loadProducts(search = ''): void {
+
+    // Cancel any previous pending product request.
+    this.productSubscription?.unsubscribe();
+
+    this.products.set([]);
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.productService.getProducts({
-      search,
-      page: 1,
-      pageSize: 12
-    }).subscribe({
-      next: (response: ProductResponse) => {
-        this.products.set(
-          (response.items ?? []).filter(
-            product => product.isActive
-          )
-        );
-
-        this.selectedCategory.set('All');
-        this.loading.set(false);
-      },
-
-      error: error => {
-        console.error('Homepage products API error:', error);
-
-        this.errorMessage.set(
-          'Unable to load products. Please try again.'
-        );
-
-        this.loading.set(false);
-      }
+    console.log('Loading products:', {
+      country: this.region.country(),
+      search
     });
+
+    this.productSubscription =
+      this.productService.getProducts({
+        search,
+        page: 1,
+        pageSize: 12
+      }).subscribe({
+
+        next: (response: ProductResponse) => {
+
+          console.log('Homepage API response:', response);
+
+          const items = Array.isArray(response.items)
+            ? response.items
+            : [];
+
+          const activeProducts = items.filter(
+            product => product.isActive === true
+          );
+
+          this.products.set(activeProducts);
+          this.selectedCategory.set('All');
+          this.loading.set(false);
+
+          console.log(
+            'Homepage products loaded:',
+            activeProducts.length
+          );
+        },
+
+        error: error => {
+
+          console.error(
+            'Homepage products API error:',
+            error
+          );
+
+          this.products.set([]);
+
+          this.errorMessage.set(
+            'Unable to load products. Please try again.'
+          );
+
+          this.loading.set(false);
+        }
+      });
   }
 
   searchProducts(event?: Event): void {
@@ -123,6 +179,7 @@ export class Home implements OnInit {
   }
 
   addToCart(product: Product): void {
+
     if (!product.isActive || product.stockQuantity <= 0) {
       this.notification.set(
         'This product is currently out of stock.'
@@ -142,15 +199,26 @@ export class Home implements OnInit {
   }
 
   categoryImage(category: string): string {
+
     const value = category.toLowerCase();
-    if (value.includes('electronic')) return 'images/headphones.jpg';
-    if (value.includes('fashion') || value.includes('cloth')) return 'images/running-shoes.jpg';
-    if (value.includes('home')) return 'images/desk-lamp.jpg';
-    if (value.includes('sport') || value.includes('fitness')) return 'images/yoga-mat.jpg';
+
+    if (value.includes('electronic'))
+      return 'images/headphones.jpg';
+
+    if (value.includes('fashion') || value.includes('cloth'))
+      return 'images/running-shoes.jpg';
+
+    if (value.includes('home'))
+      return 'images/desk-lamp.jpg';
+
+    if (value.includes('sport') || value.includes('fitness'))
+      return 'images/yoga-mat.jpg';
+
     return 'images/horizon-placeholder.svg';
   }
 
   getCategoryIcon(category: string): string {
+
     const value = category.toLowerCase();
 
     if (value.includes('electronic')) return '⌘';
@@ -165,8 +233,11 @@ export class Home implements OnInit {
   }
 
   onImageError(event: Event): void {
+
     const image = event.target as HTMLImageElement;
 
-    if (!image.src.endsWith('/images/horizon-placeholder.svg')) image.src = 'images/horizon-placeholder.svg';
+    if (!image.src.endsWith('/images/horizon-placeholder.svg')) {
+      image.src = 'images/horizon-placeholder.svg';
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import {
   Component,
@@ -20,7 +21,7 @@ import { CartService } from '../../../cart/services/cart.service';
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [
+  imports: [LocalizedPricePipe,
     CommonModule,
     CurrencyPipe,
     RouterLink

@@ -21,6 +21,8 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  countryCode?: string;
+  currencyCode?: string;
   category: string;
   imageUrl: string;
   imageUrls?: string[];
@@ -70,6 +72,7 @@ export interface ProductResponse {
 // ==========================================
 
 export interface ProductQuery {
+  countryCode?: string;
 
   search?: string;
   category?: string;
@@ -117,6 +120,8 @@ export interface CreateProductRequest {
   name: string;
   description: string;
   price: number;
+  countryCode?: string;
+  currencyCode?: string;
   category: string;
   imageUrl: string;
   imageUrls?: string[];
