@@ -115,6 +115,10 @@ export class ProductDetail implements OnInit {
     });
   }
 
+  updateRating(event: {productId:string; averageRating:number; reviewCount:number}): void {
+    this.product.update(p => p && p.id === event.productId ? {...p, averageRating:event.averageRating, reviewCount:event.reviewCount} : p);
+  }
+
   increaseQuantity(): void {
     const product = this.product();
 

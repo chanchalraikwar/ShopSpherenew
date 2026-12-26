@@ -241,7 +241,7 @@
 
   </section>
 
-  <app-customer-reviews [productId]="item.id" />
+  <app-customer-reviews [productId]="item.id" (ratingChanged)="updateRating($event)" />
 
   <!-- Related Products -->
   @if (relatedProducts().length > 0) {
@@ -272,6 +272,7 @@
             <div class="related-info">
               <span>{{ related.category }}</span>
               <h3>{{ related.name }}</h3>
+              <app-star-rating [rating]="related.averageRating ?? 0" [count]="related.reviewCount ?? 0" />
               <strong>
                 {{ related.price | localizedPrice: (related.currencyCode || 'CAD') }}
               </strong>
