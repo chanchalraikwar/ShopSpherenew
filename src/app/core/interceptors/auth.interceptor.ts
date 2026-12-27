@@ -130,7 +130,7 @@ function isPublicApiRequest(
 
       // MongoDB ObjectId
 
-      if (/^[a-fA-F0-9]{24}$/.test(productId)) {
+      if (/^[a-fA-F0-9]{24}(?:\/reviews)?$/.test(productId)) {
 
         return true;
       }
