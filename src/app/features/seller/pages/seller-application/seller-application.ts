@@ -1,4 +1,6 @@
 import { LocalizationService } from '../../../../core/localization/localization.service';
+import { Router } from '@angular/router';
+import { effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import {
@@ -99,6 +101,11 @@ export class SellerApplication implements OnInit {
       postalCode: '',
       country: this.localization.countryName()
     };
+  }
+
+  constructor() {
+    const router = inject(Router);
+    effect(() => { if (this.localization.country() === "IN" && this.isCustomer()) void router.navigate(["/seller/register/india"]); });
   }
 
   // INITIALIZATION

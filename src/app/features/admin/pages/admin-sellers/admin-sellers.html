@@ -106,10 +106,11 @@
       </div>
 
       <!-- Seller Details -->
+      <h3 class="contact-heading">Business and contact details</h3>
       <div class="seller-details">
 
         <div>
-          <span>Phone</span>
+          <span>Mobile / phone</span>
           <strong>{{ seller.phoneNumber }}</strong>
         </div>
 
@@ -119,7 +120,7 @@
         </div>
 
         <div>
-          <span>Province</span>
+          <span>State / province</span>
           <strong>{{ seller.province }}</strong>
         </div>
 
@@ -148,6 +149,37 @@
 
       </div>
 
+      @if (isIndia(seller)) {
+        @if (details[seller.id]; as detail) {
+          <section class="kyc-panel">
+            @if (detail.loading) { <p role="status">Loading application details…</p> }
+            @if (detail.error) { <p class="alert error-alert" role="alert">{{ detail.error }}</p> }
+            @if (detail.kyc; as kyc) {
+              @for (section of sections; track section.title) {
+                <section class="detail-section">
+                  <h3>{{ section.title }}</h3>
+                  <div class="seller-details">
+                    @for (field of section.fields; track field[0]) {
+                      <div><span>{{ field[1] }}</span><strong>{{ fieldValue(kyc, field[0]) }}</strong></div>
+                    }
+                    @if (section.title === 'Identity and tax details') {
+                      <div><span>KYC status</span><strong>Awaiting verification</strong></div>
+                    }
+                  </div>
+                </section>
+              }
+              <p class="muted">Declaration: {{ kyc['accepted'] ? 'Accepted' : 'Not accepted' }}</p>
+            } @else if (!detail.loading && !detail.error) { <p>No India KYC details recorded.</p> }
+            <section class="detail-section">
+              <h3>Supporting documents</h3>
+              @for (doc of detail.docs; track doc.kind) {
+<div class="kyc-document doc-row"><div class="doc-info"><strong>{{ documentLabel(doc.kind) }}</strong><span class="document-status">{{ doc.status }}</span>@if(doc.reason){<p>{{doc.reason}}</p>}</div><div class="doc-toolbar"><button type="button" class="doc-icon eye" title="View document" aria-label="View document" (click)="viewDocument(seller.id,doc)" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="doc-icon download" title="Download document" aria-label="Download document" (click)="download(seller.id,doc.kind)" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>@if(doc.status === 'Pending' && seller.status === 'Pending'){<button type="button" class="doc-icon accept" title="Accept document" aria-label="Accept document" (click)="reviewDoc(seller.id,doc.kind,true,'')" [disabled]="detail.busy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></button><button type="button" class="doc-icon replace" title="Request replacement" aria-label="Request replacement" (click)="requestReplacement(seller.id,doc.kind)" [disabled]="detail.busy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M14 2v6h6M10 17l1-4 7-7 3 3-7 7-4 1Z"/></svg></button>}</div></div>
+              } @empty { @if (!detail.loading && !detail.error) { <p class="muted">No documents uploaded.</p> } }
+              <p class="muted">Manual approval is for development testing only; document acceptance does not complete production KYC.</p>
+            </section>
+          </section>
+        }
+      }
       <!-- Rejection Information -->
       <div
         *ngIf="seller.rejectionReason"
@@ -158,6 +190,9 @@
 
       </div>
 
+      @if (isIndia(seller) && seller.status.toLowerCase() === 'pending' && approvalBlocker(seller)) {
+        <p class="muted" role="status">{{ approvalBlocker(seller) }}</p>
+      }
       <!-- Actions -->
       <div
         class="seller-actions"
@@ -167,7 +202,7 @@
           type="button"
           class="approve-button"
           (click)="approveSeller(seller)"
-          [disabled]="processing">
+          [disabled]="processing || !!approvalBlocker(seller)">
           Approve Seller
         </button>
 
@@ -247,3 +282,6 @@
   </div>
 
 </div>
+
+@if(preview || previewLoading || previewError){<div class="doc-overlay" (click)="closePreview()"><section class="doc-modal" role="dialog" aria-modal="true" aria-label="Document preview" (click)="$event.stopPropagation()" (keydown.escape)="closePreview()"><header><h3>Document preview @if(preview){ — {{documentLabel(preview.kind)}} }</h3><button type="button" (click)="closePreview()" aria-label="Close preview">✕</button></header>@if(previewLoading){<p>Loading document…</p>}@if(previewError){<p role="alert">{{previewError}}</p>}@if(preview;as item){@if(item.image){<img [src]="item.url" alt="Seller document preview"/>}@else{<iframe [src]="item.safe" title="PDF document preview" sandbox></iframe>}}<button type="button" (click)="closePreview()">Close</button></section></div>}
+@if(replacement;as item){<div class="doc-overlay"><section class="doc-modal replacement-modal" role="dialog" aria-modal="true" aria-label="Request replacement" (keydown.escape)="replacement=null"><h3>Request replacement — {{documentLabel(item.kind)}}</h3><textarea rows="4" maxlength="500" aria-label="Replacement reason" placeholder="Explain what needs correcting" [value]="replacementReason" (input)="replacementReason=$any($event.target).value"></textarea><div class="doc-toolbar"><button type="button" (click)="replacement=null">Cancel</button><button type="button" [disabled]="!replacementReason.trim()" (click)="confirmReplacement()">Request replacement</button></div></section></div>}

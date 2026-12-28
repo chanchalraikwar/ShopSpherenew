@@ -1,6 +1,5 @@
 
 import { Routes } from '@angular/router';
-import { orderTrackingGuard } from './features/auth/guards/order-tracking.guard';
 
 // HOME
 
@@ -65,6 +64,8 @@ import { AdminProductApprovals } from './features/admin/pages/admin-product-appr
 
 // SELLER COMPONENTS
 
+import { indiaSellerGuard, sellerMarketGuard } from './features/seller/india-seller.guard';
+import { IndiaSellerRegistration } from './features/seller/pages/india-seller-registration/india-seller-registration';
 import { SellerApplication } from './features/seller/pages/seller-application/seller-application';
 import { SellerDashboard } from './features/seller/pages/seller-dashboard/seller-dashboard';
 import { SellerProducts } from './features/seller/pages/seller-products/seller-products';
@@ -184,17 +185,13 @@ export const routes: Routes = [
   // ==========================================
   // PUBLIC GUEST ORDER TRACKING
   //
-  // Redirect to the authenticated account or guest order history.
-  // Legacy token recovery remains available separately.
+  // No authentication required.
+  // Order number and private tracking token
+  // are validated by the backend.
   // ==========================================
 
   {
     path: 'guest/track-order',
-    canActivate: [orderTrackingGuard],
-    component: GuestOrderHistory
-  },
-  {
-    path: 'guest/recover-order',
     component: GuestOrderTracking
   },
 
@@ -302,7 +299,12 @@ export const routes: Routes = [
   {
     path: 'seller/apply',
     component: SellerApplication,
-    canActivate: [authGuard]
+    canActivate: [authGuard, sellerMarketGuard]
+  },
+  {
+    path: 'seller/register/india',
+    component: IndiaSellerRegistration,
+    canActivate: [authGuard, indiaSellerGuard]
   },
 
   // ==========================================
