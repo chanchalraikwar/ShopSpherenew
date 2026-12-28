@@ -114,6 +114,16 @@ export class AdminSellers implements OnInit {
     state.busy=true;state.error='';
     this.http.put(`${API_BASE_URL}/seller-documents/admin/${id}/${kind}`,{accept,reason:reason.trim()}).pipe(takeUntilDestroyed(this.destroyRef),finalize(()=>{state.busy=false;this.cdr.markForCheck();})).subscribe({next:()=>this.loadDetails(id),error:e=>state.error=e.error?.message||'Review failed.'});
   }
+  expandedIds = new Set<string>();
+  toggleSeller(seller: SellerApplication): void {
+    if (this.expandedIds.has(seller.id)) {
+      this.expandedIds.delete(seller.id);
+      return;
+    }
+    this.expandedIds.add(seller.id);
+    if (this.isIndia(seller) && !this.details[seller.id]) this.loadDetails(seller.id);
+  }
+  collapseAll(): void { this.expandedIds.clear(); }
   applications: SellerApplication[] = [];
 
   loading = false;
@@ -122,7 +132,7 @@ export class AdminSellers implements OnInit {
   errorMessage = '';
   successMessage = '';
 
-  selectedStatus = 'Pending';
+  selectedStatus = 'All';
 
   page = 1;
   pageSize = 10;
@@ -193,7 +203,9 @@ export class AdminSellers implements OnInit {
               : [];
 
           this.details = {};
-          for (const seller of this.applications) { if (this.isIndia(seller)) this.loadDetails(seller.id); }
+          this.collapseAll();
+          this.rejectingSellerId = null;
+          this.rejectionReason = '';
           this.totalCount =
             response?.totalCount ?? 0;
 

@@ -9,7 +9,22 @@
 @if(channel==='email'){<label>Email *<input type="email" [(ngModel)]="form.businessEmail" (ngModelChange)="resetContact('email')" [disabled]="contactBusy()" /></label>} @else {<label>Indian mobile *<input type="tel" [(ngModel)]="form.phoneNumber" (ngModelChange)="resetContact('mobile')" [disabled]="contactBusy()" /></label>}
 @if(channel==='email'){<button type="button" [disabled]="contactBusy() || verified().email" (click)="contactAction('email',false)">Send email code</button>@if(demoCodes().email && !verified().email){<p>Test code: {{demoCodes().email}}</p><input [(ngModel)]="codes.email" placeholder="Email code"/><button type="button" [disabled]="contactBusy()" (click)="contactAction('email',true)">Verify email</button>}@if(verified().email){<p>Email test verification complete</p>}}
 @else {<button type="button" [disabled]="contactBusy() || verified().mobile" (click)="contactAction('mobile',false)">Send mobile code</button>@if(demoCodes().mobile && !verified().mobile){<p>Test code: {{demoCodes().mobile}}</p><input [(ngModel)]="codes.mobile" placeholder="Mobile code"/><button type="button" [disabled]="contactBusy()" (click)="contactAction('mobile',true)">Verify mobile</button>}@if(verified().mobile){<p>Mobile test verification complete</p>}}
-}<button type="button" [disabled]="!verified().email || !verified().mobile || contactBusy()" (click)="contactStep.set(false)">Continue to registration</button></section>} @else if(!failed()){<form #registration="ngForm" (ngSubmit)="submit(registration)"><section><h2>Step 2 — GST registration</h2><label>Do you have GST registration? *<select name="gstChoice" [(ngModel)]="gstChoice" (ngModelChange)="changeGst()" required><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select></label></section><section><h2>Business and contact details</h2><div class="fields"><label>Legal business name *<input name="businessName" [(ngModel)]="form.businessName" type="text" required /></label>
+}<button type="button" [disabled]="!verified().email || !verified().mobile || contactBusy()" (click)="contactStep.set(false)">Continue to registration</button></section>} @else if(!failed()){<form #registration="ngForm" (ngSubmit)="submit(registration)"><section><h2>Step 2 — GST registration</h2><fieldset class="gst-choice"><legend>Do you have GST registration? *</legend>
+<label class="gst-option"><input type="radio" name="gstChoice" value="yes" [ngModel]="gstChoice()" (ngModelChange)="changeGst($event)" required/> Yes, I have GST registration</label>
+<label class="gst-option"><input type="radio" name="gstChoice" value="no" [ngModel]="gstChoice()" (ngModelChange)="changeGst($event)" required/> No, I do not have GST registration</label></fieldset>
+@if(gstChoice(); as choice){
+<div class="gst-details" [attr.data-choice]="choice">
+<label>{{choice==='yes' ? 'GST registration type' : 'Business tax status'}} *
+<select name="gstStatus" [ngModel]="gstStatus()" (ngModelChange)="changeGstStatus($event)" required>
+<option value="">Select applicable status</option>
+@if(choice==='yes'){<option value="Regular">Regular</option><option value="Composition">Composition</option>}
+@else{<option value="Enrolment">I have an enrolment number</option><option value="Exempt">Exclusively GST-exempt goods</option><option value="Unregistered">No GST or enrolment yet</option>}
+</select></label>
+@if(gstStatus()==='Regular' || gstStatus()==='Composition'){<label>GSTIN *<input name="gstin" [(ngModel)]="form.indiaKyc.gstin" required pattern="[A-Za-z0-9]{15}" maxlength="15" /></label>}
+@if(gstStatus()==='Enrolment'){<label>GST enrolment number *<input name="enrolment" [(ngModel)]="form.indiaKyc.enrolment" required /></label>}
+@if(choice==='no'){<p class="gst-note">You can apply without GST registration. Selling eligibility is subject to tax verification.</p>}
+</div>}
+</section><section><h2>Business and contact details</h2><div class="fields"><label>Legal business name *<input name="businessName" [(ngModel)]="form.businessName" type="text" required /></label>
 <label>Email *<input name="businessEmail" [(ngModel)]="form.businessEmail" type="email" email required readonly /></label>
 <label>Indian mobile (+91 optional) *<input name="phoneNumber" [(ngModel)]="form.phoneNumber" type="tel" readonly required pattern="(\+91)?[6-9][0-9]{9}" /></label>
 <label>Registered address *<input name="address" [(ngModel)]="form.address" type="text" required /></label>
@@ -23,9 +38,6 @@
 <label>PAN (last four characters only) *<input name="pan" [(ngModel)]="form.indiaKyc.pan" required pattern="[0-9]{3}[A-Za-z]" maxlength="4" /></label>
 <label>Identity verification method *<select name="identityMethod" [(ngModel)]="form.indiaKyc.identityMethod" required><option value="">Select</option><option>Aadhaar</option><option>Passport</option><option>Voter ID</option><option>Driving licence</option></select></label>
 @if(form.indiaKyc.identityMethod === 'Aadhaar'){<label>Aadhaar last four digits (optional)<input name="aadhaarLast4" [(ngModel)]="form.indiaKyc.aadhaarLast4"  pattern="[0-9]{4}" maxlength="4" /></label>
-}<label>GST status *<select name="gstStatus" [(ngModel)]="form.indiaKyc.gstStatus" required><option value="">Select</option>@if(gstChoice==='yes'){<option>Regular</option><option>Composition</option>} @else if(gstChoice==='no'){<option value="Enrolment">I have an enrolment number</option><option value="Exempt">Exclusively GST-exempt goods</option><option value="Unregistered">No GST or enrolment yet</option>}</select></label>
-@if(form.indiaKyc.gstStatus === 'Regular' || form.indiaKyc.gstStatus === 'Composition'){<label>GSTIN *<input name="gstin" [(ngModel)]="form.indiaKyc.gstin" required pattern="[A-Za-z0-9]{15}" /></label>
-}@if(form.indiaKyc.gstStatus === 'Enrolment'){<label>GST enrolment number *<input name="enrolment" [(ngModel)]="form.indiaKyc.enrolment" required /></label>
 }<label>Bank name *<input name="bankName" [(ngModel)]="form.indiaKyc.bankName" required /></label>
 <label>Account holder *<input name="accountHolder" [(ngModel)]="form.indiaKyc.accountHolder" required /></label>
 <label>Bank account last four digits *<input name="accountLast4" [(ngModel)]="form.indiaKyc.accountLast4" required pattern="[0-9]{4}" maxlength="4" /></label>
@@ -33,7 +45,7 @@
 <label>Business / category licence reference (if applicable)<input name="licenceReference" [(ngModel)]="form.indiaKyc.licenceReference"  /></label>
 </div></section>
 <section><h2>Supporting documents</h2><p>Select your documents before submitting. Files will upload automatically after the application is saved. PDF, JPG or PNG, maximum 5 MB each. Use fictional test documents only; do not upload unmasked Aadhaar.</p>
-@for(doc of visibleDocuments();track doc.kind){<div class="document-row"><label>{{doc.label}}<input type="file" accept=".pdf,.jpg,.jpeg,.png" [disabled]="busy()" (change)="selectDocument(doc.kind,$event)"/></label>
+@for(doc of visibleDocuments();track doc.kind === 'gst' ? doc.kind + gstStatus() : doc.kind){<div class="document-row"><label>{{doc.label}}<input type="file" accept=".pdf,.jpg,.jpeg,.png" [disabled]="busy()" (change)="selectDocument(doc.kind,$event)"/></label>
 @if(selectedFiles()[doc.kind];as file){<p>{{file.name}}</p>}
 @if(uploadMessages()[doc.kind]){<p aria-live="polite">{{uploadMessages()[doc.kind]}}</p>}</div>}
 </section><section><h2>Declaration</h2><label class="check"><input type="checkbox" name="accepted" [(ngModel)]="form.indiaKyc.accepted" required/> I confirm these details are accurate and understand that verification is required before selling. *</label>

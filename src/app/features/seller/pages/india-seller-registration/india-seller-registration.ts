@@ -23,22 +23,31 @@ export class IndiaSellerRegistration {
  }
  beginReapply(){const a=this.application();if(!a||a.status!=='Rejected'||a.country!=='India')return;
    this.form={...this.form,businessName:a.businessName,businessEmail:a.businessEmail,phoneNumber:a.phoneNumber,address:a.address,city:a.city,province:a.province,postalCode:a.postalCode,indiaKyc:{...this.form.indiaKyc,accepted:false}};
-   this.error.set('');this.contactStep.set(true);this.resetContact('email');this.resetContact('mobile');this.reapplying.set(true);
+   this.changeGst('');this.error.set('');this.contactStep.set(true);this.resetContact('email');this.resetContact('mobile');this.reapplying.set(true);
  }
  readonly contactStep=signal(true);
  readonly contactBusy=signal(false);
  readonly verified=signal({email:false,mobile:false});
  readonly codes={email:'',mobile:''};
  readonly demoCodes=signal({email:'',mobile:''});
- gstChoice='';
+ readonly gstChoice=signal<'yes'|'no'|''>('');
+ readonly gstStatus=signal('');
  destination(channel:'email'|'mobile'){return channel==='email'?this.form.businessEmail:this.form.phoneNumber;}
  resetContact(channel:'email'|'mobile'){this.verified.update(v=>({...v,[channel]:false}));this.demoCodes.update(v=>({...v,[channel]:''}));this.codes[channel]='';}
  contactAction(channel:'email'|'mobile',verify:boolean){
    if(this.contactBusy())return;this.contactBusy.set(true);this.error.set('');
    this.http.post<{developmentCode?:string;verified?:boolean}>(`${API_BASE_URL}/seller-contact/${verify?'verify':'send'}`,{channel,destination:this.destination(channel),code:this.codes[channel]}).pipe(takeUntilDestroyed(this.destroy),finalize(()=>this.contactBusy.set(false))).subscribe({next:r=>{if(verify)this.verified.update(v=>({...v,[channel]:r.verified===true}));else {this.resetContact(channel);this.demoCodes.update(v=>({...v,[channel]:r.developmentCode||''}));}},error:e=>this.error.set(this.describeError(e))});
  }
- changeGst(){this.form.indiaKyc.gstStatus='';this.form.indiaKyc.gstin='';this.form.indiaKyc.enrolment='';this.selectedFiles.update(f=>{const n={...f};delete n['gst'];return n;});}
- visibleDocuments(){return this.documentTypes.filter(d=>d.kind!=='gst'||['Regular','Composition','Enrolment'].includes(this.form.indiaKyc.gstStatus));}
+ changeGst(choice:'yes'|'no'|''){
+   this.gstChoice.set(choice); this.changeGstStatus('');
+ }
+ changeGstStatus(status:string){
+   this.gstStatus.set(status); this.form.indiaKyc.gstStatus=status;
+   this.form.indiaKyc.gstin=''; this.form.indiaKyc.enrolment='';
+   this.selectedFiles.update(f=>{const n={...f};delete n['gst'];return n;});
+   this.uploadMessages.update(m=>{const n={...m};delete n['gst'];return n;});
+ }
+ visibleDocuments(){return this.documentTypes.filter(d=>d.kind!=='gst'||['Regular','Composition','Enrolment'].includes(this.gstStatus()));}
  readonly selectedFiles=signal<Record<string,File>>({});
  selectDocument(kind:string,event:Event){
    const input=event.target as HTMLInputElement; const file=input.files?.[0];
@@ -69,5 +78,5 @@ export class IndiaSellerRegistration {
  readonly states='Andaman and Nicobar Islands|Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chandigarh|Chhattisgarh|Dadra and Nagar Haveli and Daman and Diu|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|Jammu and Kashmir|Jharkhand|Karnataka|Kerala|Ladakh|Lakshadweep|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Puducherry|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal'.split('|');
  form={businessName:'',businessEmail:'',phoneNumber:'',address:'',city:'',province:'',postalCode:'',country:'India',indiaKyc:{storeName:'',ownerName:'',businessType:'',pan:'',identityMethod:'',aadhaarLast4:'',gstStatus:'',gstin:'',enrolment:'',bankName:'',accountHolder:'',accountLast4:'',ifsc:'',licenceReference:'',accepted:false}};
  constructor(){effect(()=>{if(this.region.country()!=='IN') void this.router.navigate(['/seller/apply']);}); this.seller.getMyApplication().pipe(takeUntilDestroyed(this.destroy)).subscribe({next:r=>{this.application.set(r);this.loading.set(false);if(r.country==='India')this.loadDocuments();},error:(e:HttpErrorResponse)=>{this.loading.set(false);if(e.status!==404){this.failed.set(true);this.error.set('Unable to load existing application. Reload to retry.');}}});}
- submit(registration: NgForm){registration.form.markAllAsTouched();if(registration.invalid || !this.form.indiaKyc.accepted || !this.verified().email || !this.verified().mobile)return;if(this.busy()||this.failed()||(this.application()&&!this.reapplying())||this.region.country()!=='IN'||this.auth.currentUser()?.role?.toLowerCase()!=='customer')return;this.busy.set(true);this.error.set('');this.http.post<SellerApplicationResponse>(`${API_BASE_URL}/sellers/register`,this.form).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:r=>{this.application.set(r);this.reapplying.set(false);this.uploadSelected();},error:e=>{this.error.set(this.describeError(e));this.busy.set(false);}});}
+ submit(registration: NgForm){registration.form.markAllAsTouched();if(!this.gstChoice() || !this.gstStatus() || registration.invalid || !this.form.indiaKyc.accepted || !this.verified().email || !this.verified().mobile)return;if(this.busy()||this.failed()||(this.application()&&!this.reapplying())||this.region.country()!=='IN'||this.auth.currentUser()?.role?.toLowerCase()!=='customer')return;this.busy.set(true);this.error.set('');this.http.post<SellerApplicationResponse>(`${API_BASE_URL}/sellers/register`,this.form).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:r=>{this.application.set(r);this.reapplying.set(false);this.uploadSelected();},error:e=>{this.error.set(this.describeError(e));this.busy.set(false);}});}
 }

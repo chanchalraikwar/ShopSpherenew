@@ -74,6 +74,7 @@
 
   </div>
 
+  @if (!loading && applications.length > 0) { <div class="list-toolbar"><span>{{ totalCount }} matching sellers</span><button type="button" class="refresh-button" (click)="collapseAll()">Collapse all</button></div> }
   <!-- Applications -->
   <div
     class="applications-list"
@@ -83,31 +84,21 @@
       class="seller-card"
       *ngFor="let seller of applications">
 
-      <!-- Seller Header -->
-      <div class="seller-card-header">
-
-        <div class="seller-info">
-          <div class="seller-avatar">
-        {{ (seller.businessName || 'S').charAt(0).toUpperCase() }}
-          </div>
-
-          <div>
-            <h2>{{ seller.businessName }}</h2>
-            <p>{{ seller.businessEmail }}</p>
-          </div>
-        </div>
-
-        <span
-          class="status-badge"
-          [ngClass]="getStatusClass(seller.status)">
-          {{ seller.status }}
-        </span>
-
-      </div>
-
+      <button type="button" class="seller-card-header seller-toggle"
+        [attr.aria-expanded]="expandedIds.has(seller.id)"
+        [attr.aria-controls]="'seller-details-' + seller.id"
+        (click)="toggleSeller(seller)">
+        <span class="seller-name">{{ seller.businessName }}</span>
+        <span class="status-badge" [ngClass]="getStatusClass(seller.status)">{{ seller.status }}</span>
+        <svg class="seller-chevron" [class.expanded]="expandedIds.has(seller.id)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div [id]="'seller-details-' + seller.id" [hidden]="!expandedIds.has(seller.id)">
+      @if (expandedIds.has(seller.id)) {
+      <div class="seller-expanded">
       <!-- Seller Details -->
       <h3 class="contact-heading">Business and contact details</h3>
       <div class="seller-details">
+        <div><span>Email</span><strong>{{ seller.businessEmail }}</strong></div>
 
         <div>
           <span>Mobile / phone</span>
@@ -256,6 +247,9 @@
 
       </div>
 
+      </div>
+      }
+      </div>
     </article>
 
   </div>
