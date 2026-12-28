@@ -12,41 +12,36 @@
     <button
       class="refresh-button"
       type="button"
-      (click)="loadApplications()"
+      (click)="refreshApplications()"
       [disabled]="loading || processing">
       ↻ Refresh
     </button>
   </div>
 
-  <!-- Summary -->
-  <div class="summary-card">
-    <div>
-      <span>Total applications</span>
-      <strong>{{ totalCount }}</strong>
-    </div>
-
-    <div>
-      <span>Current filter</span>
-      <strong>{{ selectedStatus }}</strong>
-    </div>
+  <!-- Marketplace-wide counts, independent of the selected filter -->
+  <div class="seller-summary-grid" aria-label="Seller application summary" [attr.aria-busy]="summaryLoading">
+    @for (status of summaryStatuses; track status) {
+      <div class="seller-summary-tile" [attr.data-status]="status">
+        <span>{{ status === 'All' ? 'Total sellers' : status }}</span>
+        <strong>{{ summaryLoading ? '…' : (summaryCounts[status] ?? '—') }}</strong>
+      </div>
+    }
   </div>
+  @if (summaryError) {
+    <p class="summary-error" role="status">Some seller counts could not be loaded. Use Refresh to retry.</p>
+  }
 
-  <!-- Filter -->
-  <div class="filter-section">
-    <div>
-      <label for="statusFilter">Filter applications</label>
-
-     <select
-  id="statusFilter"
-  [value]="selectedStatus"
-  [disabled]="loading || processing"
-  (change)="onStatusChange($any($event.target).value)">
-
-        <option *ngFor="let status of statuses" [value]="status">
-          {{ status }}
-        </option>
-
-      </select>
+  <!-- Always-visible status filters -->
+  <div class="seller-status-filter" role="group" aria-label="Filter applications">
+    <span class="seller-filter-label">Filter applications</span>
+    <div class="seller-filter-options">
+      @for (status of statuses; track status) {
+        <button type="button" class="seller-filter-option"
+          [class.active]="selectedStatus === status"
+          [attr.aria-pressed]="selectedStatus === status"
+          [disabled]="loading || processing"
+          (click)="onStatusChange(status)">{{ status }}</button>
+      }
     </div>
   </div>
 

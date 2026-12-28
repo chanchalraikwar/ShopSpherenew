@@ -152,7 +152,7 @@ export class AdminSellers implements OnInit {
   ngOnInit(): void {
     this.destroyRef.onDestroy(()=>this.closePreview());
 
-    this.loadApplications();
+    this.refreshApplications();
   }
 
   get totalPages(): number {
@@ -160,6 +160,38 @@ export class AdminSellers implements OnInit {
       1,
       Math.ceil(this.totalCount / this.pageSize)
     );
+  }
+
+  readonly summaryStatuses = ['All', 'Pending', 'Approved', 'Rejected', 'Suspended'] as const;
+  summaryCounts: Record<string, number | null> = {};
+  summaryLoading = false;
+  summaryError = false;
+
+  loadSummary(): void {
+    if (this.summaryLoading) return;
+    this.summaryLoading = true;
+    this.summaryError = false;
+    this.summaryCounts = {};
+    forkJoin(this.summaryStatuses.map(status =>
+      this.sellerService.getApplications(status, 1, 1).pipe(
+        catchError(() => of(null))
+      )
+    )).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { this.summaryLoading = false; this.cdr.markForCheck(); })
+    ).subscribe(results => {
+      this.summaryStatuses.forEach((status, index) => {
+        const count = results[index]?.totalCount;
+        this.summaryCounts[status] = typeof count === 'number' ? count : null;
+      });
+      this.summaryError = this.summaryStatuses.some(status => this.summaryCounts[status] === null);
+      this.cdr.markForCheck();
+    });
+  }
+
+  refreshApplications(): void {
+    this.loadSummary();
+    this.loadApplications();
   }
 
   // LOAD SELLER APPLICATIONS
@@ -322,7 +354,7 @@ export class AdminSellers implements OnInit {
           this.successMessage =
             `${seller.businessName} has been approved successfully.`;
 
-          this.loadApplications();
+          this.refreshApplications();
 
           this.cdr.markForCheck();
         },
@@ -421,7 +453,7 @@ export class AdminSellers implements OnInit {
           this.rejectingSellerId = null;
           this.rejectionReason = '';
 
-          this.loadApplications();
+          this.refreshApplications();
 
           this.cdr.markForCheck();
         },

@@ -352,3 +352,25 @@ button:disabled {
 .seller-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}.seller-toggle .status-badge{flex-shrink:0}.seller-chevron{width:20px;height:20px;flex-shrink:0;transition:transform .18s}.seller-chevron.expanded{transform:rotate(180deg)}
 .seller-expanded{padding:20px;border-top:1px solid #e8e8e8}.list-toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;color:#605950;font-size:14px}
 @media(max-width:650px){.seller-card-header.seller-toggle{padding:14px 12px;gap:8px}.seller-expanded{padding:14px}}
+
+/* Explicit colors keep status filters visible across themes. */
+.seller-status-filter{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.seller-filter-label{font-size:14px;font-weight:650;color:#282522}
+.seller-filter-options{display:flex;flex-wrap:wrap;gap:8px}
+.seller-filter-options .seller-filter-option{appearance:none;background:#fff;color:#282522;border:1px solid #d9d2cd;border-radius:8px;padding:10px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;opacity:1}
+.seller-filter-options .seller-filter-option.active{background:#c74722;color:#fff;border-color:#c74722}
+.seller-filter-options .seller-filter-option:disabled{cursor:wait;opacity:.65}
+.seller-filter-options .seller-filter-option:focus-visible{outline:2px solid #c74722;outline-offset:2px}
+
+/* Marketplace-wide seller summary */
+.seller-summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 24px}
+.seller-summary-tile{display:flex;flex-direction:column;gap:12px;min-width:0;padding:20px 16px;background:#fff;border:1px solid #e5e7eb;border-top:3px solid #F45D32;border-radius:12px;color:#202124;box-shadow:0 2px 8px #20212408}
+.seller-summary-tile span{display:block;color:#475569;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.seller-summary-tile strong{display:block;color:#c74722;font-size:30px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums}
+.seller-summary-tile[data-status="Pending"]{border-top-color:#d97706}.seller-summary-tile[data-status="Pending"] strong{color:#92400e}
+.seller-summary-tile[data-status="Approved"]{border-top-color:#16a34a}.seller-summary-tile[data-status="Approved"] strong{color:#166534}
+.seller-summary-tile[data-status="Rejected"]{border-top-color:#dc2626}.seller-summary-tile[data-status="Rejected"] strong{color:#991b1b}
+.seller-summary-tile[data-status="Suspended"]{border-top-color:#64748b}.seller-summary-tile[data-status="Suspended"] strong{color:#475569}
+.summary-error{color:#991b1b;font-size:14px;margin:0 0 18px}
+@media(max-width:900px){.seller-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:550px){.seller-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.seller-summary-tile{padding:16px 12px}}
