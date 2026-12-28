@@ -1,3 +1,4 @@
+import { InvoiceService } from '../../../../core/services/invoice.service';
 
 import {
   Component,
@@ -57,6 +58,11 @@ import type {
   styleUrl: './guest-order-history.scss'
 })
 export class GuestOrderHistory implements OnInit {
+  private readonly invoiceService = inject(InvoiceService);
+  downloadInvoice(id: string): void {
+    this.invoiceService.download(id).subscribe({error: () => window.alert('Unable to download invoice. Confirm payment and try again.')});
+  }
+
 
   // ==========================================
   // DEPENDENCY INJECTION

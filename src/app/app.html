@@ -1116,6 +1116,11 @@
         <!-- Available to every account type -->
         <!-- ================================= -->
 
+        @if (isRegisteredUser() || isGuest()) {
+          <a [routerLink]="isGuest() ? '/guest/orders' : '/orders'"
+             routerLinkActive="active" (click)="closeNavigation()">My Orders</a>
+        }
+
         <a
           routerLink="/guest/track-order"
           routerLinkActive="active"

@@ -1,3 +1,4 @@
+import { InvoiceService } from '../../../../core/services/invoice.service';
 
 import {
   Component,
@@ -38,6 +39,11 @@ import { OrderResponse } from '../../../../core/models/order.model';
   styleUrl: './order-detail.scss'
 })
 export class OrderDetail implements OnInit {
+  private readonly invoiceService = inject(InvoiceService);
+  downloadInvoice(id: string): void {
+    this.invoiceService.download(id).subscribe({error: () => window.alert('Unable to download invoice. Confirm payment and try again.')});
+  }
+
 
   private readonly route = inject(ActivatedRoute);
   private readonly orderService = inject(OrderService);

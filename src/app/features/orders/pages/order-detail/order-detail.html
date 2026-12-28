@@ -71,6 +71,10 @@
         }
       </section>
       <!-- Order Tracking -->
+@if (isPaymentConfirmed()) {
+  <button type="button" class="invoice-download" (click)="downloadInvoice(currentOrder.id)">Download Invoice (PDF)</button>
+}
+
       <section class="tracking-section">
 
 

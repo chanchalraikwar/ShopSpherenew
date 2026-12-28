@@ -414,3 +414,5 @@ section h3 {
 .return-form textarea { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
 button.details-button { border: 0; cursor: pointer; }
 button:disabled { opacity: .6; cursor: not-allowed; }
+
+.invoice-download { background: #c74722; color: white; border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }

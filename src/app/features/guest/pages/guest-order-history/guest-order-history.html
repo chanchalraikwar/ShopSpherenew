@@ -840,6 +840,10 @@
                 <!-- ORDER ACTIONS -->
 
                 <div class="order-actions">
+@if (order.paymentStatus?.toLowerCase() === 'paid') {
+  <button type="button" class="invoice-download" (click)="downloadInvoice(order.id)">Download Invoice (PDF)</button>
+}
+
 
                   <button
                     type="button"
