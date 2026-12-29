@@ -38,6 +38,8 @@ export interface IndiaGstLine {
   placeOfSupply: string;
   rate: number;
   taxableValue: number;
+  sellerTaxStatus?: string;
+  testTax?: number;
   cgst: number;
   sgst: number;
   utgst: number;
@@ -62,7 +64,7 @@ export interface OrderResponse {
   tax: number;
   total: number;
   countryCode?: string;
-currencyCode?: string;
+  currencyCode?: string;
   status: string;
   paymentStatus: string;
   createdAtUtc: string;

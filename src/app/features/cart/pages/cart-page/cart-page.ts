@@ -1,3 +1,5 @@
+import { IndiaBillingSummary } from '../../../../core/billing/india-billing-summary';
+import { LocalizationService } from '../../../../core/localization/localization.service';
 import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
 import { Component, inject } from '@angular/core';
@@ -8,11 +10,12 @@ import { CartService } from '../../services/cart.service';
 @Component({
   selector: 'app-cart-page',
   standalone: true,
-  imports: [LocalizedPricePipe,CurrencyPipe, RouterLink],
+  imports: [IndiaBillingSummary, LocalizedPricePipe,CurrencyPipe, RouterLink],
   templateUrl: './cart-page.html',
   styleUrl: './cart-page.scss'
 })
 export class CartPage {
+  readonly localization = inject(LocalizationService);
   readonly cartService = inject(CartService);
 
   increaseQuantity(

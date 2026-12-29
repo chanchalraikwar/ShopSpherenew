@@ -332,3 +332,28 @@ tbody tr:hover {
     padding: 14px;
   }
 }
+
+.management-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}.management-kpis>div,.management-panel{background:white;border:1px solid #efe8e3;border-radius:14px;padding:18px}.management-kpis strong{display:block;font-size:28px;margin-top:8px}.management-panel{margin:16px 0;display:grid;gap:12px}.management-panel label{display:grid;gap:6px}.management-panel input{padding:10px;border:1px solid #ddd;border-radius:6px}.management-panel button{justify-self:start}
+
+/* Compact, accessible user row actions */
+.user-actions { display: flex; align-items: center; gap: 8px; }
+.action-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: 8px; transition: background-color .15s, border-color .15s; }
+.action-icon svg { width: 19px; height: 19px; }
+.action-view { color: #1d4ed8; background: #eff6ff; }
+.action-edit { color: #92400e; background: #fffbeb; }
+.action-suspend { color: #b91c1c; background: #fef2f2; }
+.action-activate, .action-save { color: #166534; background: #f0fdf4; }
+.action-icon:hover:not(:disabled) { border-color: currentColor; }
+.action-icon:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.action-icon:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Inline record disclosure and immediate hover/focus tooltips */
+.expanded-row > td { padding: 0 18px 14px; white-space: normal; background: #faf8f7; }
+.slide-panel { animation: user-slide-in .24s ease-out; transform-origin: top; }
+.slide-panel .management-panel { margin: 12px 0 0; overflow-wrap: anywhere; }
+.panel-actions { display:flex; gap:10px; flex-wrap:wrap; }
+@keyframes user-slide-in { from { opacity:0; transform:translateY(-10px); clip-path:inset(0 0 100% 0); } to { opacity:1; transform:translateY(0); clip-path:inset(0); } }
+.action-tooltip { position:relative; display:inline-flex; }
+.action-tooltip::after { content:attr(data-tooltip); position:absolute; z-index:5; bottom:calc(100% + 6px); right:0; padding:6px 9px; border-radius:5px; background:#292524; color:white; font-size:12px; white-space:nowrap; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .12s; }
+.action-tooltip:hover::after, .action-tooltip:focus-within::after { opacity:1; visibility:visible; }
+@media (prefers-reduced-motion: reduce) { .slide-panel { animation:none; } .action-tooltip::after { transition:none; } }

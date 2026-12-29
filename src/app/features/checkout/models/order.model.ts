@@ -157,7 +157,17 @@ export interface OrderResponse {
   shippingCost: number;
 
   tax: number;
-  indiaGstLines?: { rate: number; cgst: number; sgst: number; utgst: number; igst: number; taxableValue: number; hsnCode: string }[];
+  indiaGstLines?: {
+    rate: number;
+    cgst: number;
+    sgst: number;
+    utgst: number;
+    igst: number;
+    taxableValue: number;
+    hsnCode: string;
+    sellerTaxStatus?: string;
+    testTax?: number;
+  }[];
 
   total: number;
 

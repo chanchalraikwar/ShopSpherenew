@@ -1,3 +1,6 @@
+import { INDIA_STATES, citiesFor } from '../../../../core/localization/india-locations';
+import { IndiaBillingSummary } from '../../../../core/billing/india-billing-summary';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { LocalizationService } from '../../../../core/localization/localization.service';
 
 import {
@@ -5,7 +8,8 @@ import {
   inject,
   signal,
   computed,
-  DestroyRef
+  DestroyRef,
+  effect
 } from '@angular/core';
 
 import { CurrencyPipe } from '@angular/common';
@@ -53,6 +57,7 @@ import {
   standalone: true,
 
   imports: [
+    IndiaBillingSummary,
     ReactiveFormsModule,
     RouterLink,
     CurrencyPipe
@@ -217,10 +222,10 @@ export class Checkout {
 
       postalCode: [
         '',
-        [
-          Validators.required,
-          Validators.maxLength(20)
-        ]
+        [control => this.localization.country() === 'IN'
+          ? Validators.pattern(/^[1-9][0-9]{5}$/)(control)
+          : Validators.required(control),
+          Validators.maxLength(20)]
       ],
 
       country: [
@@ -237,8 +242,21 @@ export class Checkout {
   // INITIALIZATION
   // ==========================================
 
+  readonly gstReady = signal(false);
+  readonly gstError = signal('');
+  readonly indiaStates = INDIA_STATES;
+  readonly citiesFor = citiesFor;
+  readonly otherCity = signal(false);
+  changeIndiaState(): void { this.gstReady.set(false); this.otherCity.set(false); this.controls.city.reset(); }
+  changeIndiaCity(value: string): void { this.otherCity.set(value === '__other__'); this.controls.city.setValue(value === '__other__' ? '' : value); }
+  readonly deliveryProvince = toSignal(this.checkoutForm.controls.province.valueChanges, {initialValue: this.checkoutForm.controls.province.value});
+
   constructor() {
 
+    effect(() => {
+      this.localization.country();
+      this.checkoutForm.controls.postalCode.updateValueAndValidity({emitEvent: false});
+    });
     this.populateCustomerInformation();
   }
 
@@ -296,6 +314,11 @@ export class Checkout {
 
       this.continueToOrder();
 
+      return;
+    }
+
+    if (this.localization.country() === 'IN' && !this.gstReady()) {
+      this.errorMessage.set(this.gstError() || (!this.indiaStates.includes(this.deliveryProvince()) ? 'Select a valid Indian delivery state.' : 'GST calculation is in progress. Please wait.'));
       return;
     }
 

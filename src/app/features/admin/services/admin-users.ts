@@ -47,7 +47,7 @@ export class AdminUsersService {
     search: string = '',
     role: string = '',
     page: number = 1,
-    pageSize: number = 10
+    pageSize: number = 10, status: string = "All"
   ): Observable<AdminUsersResponse> {
 
     let params = new HttpParams()
@@ -62,12 +62,18 @@ export class AdminUsersService {
       params = params.set('role', role);
     }
 
+    if (status !== "All") params = params.set("status", status);
     return this.http.get<AdminUsersResponse>(
       this.apiUrl,
       { params }
     );
   }
 
+  stats() { return this.http.get<{total:number;customers:number;sellers:number;suspended:number}>(`${this.apiUrl}/stats`); }
+  details(id:string) { return this.http.get<{user:AdminUser;orders:{id:string;orderNumber:string;status:string;total:number;currencyCode:string;createdAtUtc:string}[];activity:{actorId:string;action:string;atUtc:string}[]}>(`${this.apiUrl}/${id}`); }
+  create(data:{displayName:string;email:string;password:string}) { return this.http.post<AdminUser>(this.apiUrl,data); }
+  edit(id:string,displayName:string) { return this.http.put<AdminUser>(`${this.apiUrl}/${id}`,{displayName}); }
+  status(id:string,isActive:boolean) { return this.http.patch<AdminUser>(`${this.apiUrl}/${id}/status`,{isActive}); }
   updateRole(
     userId: string,
     role: UserRole

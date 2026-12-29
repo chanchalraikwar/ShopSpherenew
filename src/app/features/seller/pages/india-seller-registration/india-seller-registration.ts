@@ -1,3 +1,4 @@
+import { INDIA_STATES, citiesFor } from '../../../../core/localization/india-locations';
 import { Component, inject, effect, signal, DestroyRef } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -22,6 +23,7 @@ export class IndiaSellerRegistration {
    return `HTTP ${e.status}: ${typeof detail==='string'?detail:e.status===0?'Cannot reach API. Check backend and CORS.':e.status===401?'Sign in again.':e.status===403?'Customer access required.':e.status===503?'Private document storage is not configured.':'Request failed. Check backend logs.'}`;
  }
  beginReapply(){const a=this.application();if(!a||a.status!=='Rejected'||a.country!=='India')return;
+   this.otherCity=!this.citiesFor(a.province).includes(a.city);
    this.form={...this.form,businessName:a.businessName,businessEmail:a.businessEmail,phoneNumber:a.phoneNumber,address:a.address,city:a.city,province:a.province,postalCode:a.postalCode,indiaKyc:{...this.form.indiaKyc,accepted:false}};
    this.changeGst('');this.error.set('');this.contactStep.set(true);this.resetContact('email');this.resetContact('mobile');this.reapplying.set(true);
  }
@@ -75,7 +77,12 @@ export class IndiaSellerRegistration {
    const data=new FormData();data.append('file',file,file.name);this.uploading.set(kind);message('Uploading…');
    this.http.post(`${API_BASE_URL}/seller-documents/mine/${kind}`,data).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:()=>{this.uploading.set('');input.value='';message('Uploaded successfully.');this.loadDocuments();},error:(e:HttpErrorResponse)=>{this.uploading.set('');input.value='';message(this.describeError(e));}});
  }
- readonly states='Andaman and Nicobar Islands|Andhra Pradesh|Arunachal Pradesh|Assam|Bihar|Chandigarh|Chhattisgarh|Dadra and Nagar Haveli and Daman and Diu|Delhi|Goa|Gujarat|Haryana|Himachal Pradesh|Jammu and Kashmir|Jharkhand|Karnataka|Kerala|Ladakh|Lakshadweep|Madhya Pradesh|Maharashtra|Manipur|Meghalaya|Mizoram|Nagaland|Odisha|Puducherry|Punjab|Rajasthan|Sikkim|Tamil Nadu|Telangana|Tripura|Uttar Pradesh|Uttarakhand|West Bengal'.split('|');
+ readonly states=INDIA_STATES;
+ readonly citiesFor=citiesFor;
+ otherCity=false;
+ changeState(state:string){this.form.province=state;this.form.city='';this.otherCity=false;}
+ chooseCity(city:string){this.otherCity=city==='__other__';this.form.city=this.otherCity?'':city;}
+
  form={businessName:'',businessEmail:'',phoneNumber:'',address:'',city:'',province:'',postalCode:'',country:'India',indiaKyc:{storeName:'',ownerName:'',businessType:'',pan:'',identityMethod:'',aadhaarLast4:'',gstStatus:'',gstin:'',enrolment:'',bankName:'',accountHolder:'',accountLast4:'',ifsc:'',licenceReference:'',accepted:false}};
  constructor(){effect(()=>{if(this.region.country()!=='IN') void this.router.navigate(['/seller/apply']);}); this.seller.getMyApplication().pipe(takeUntilDestroyed(this.destroy)).subscribe({next:r=>{this.application.set(r);this.loading.set(false);if(r.country==='India')this.loadDocuments();},error:(e:HttpErrorResponse)=>{this.loading.set(false);if(e.status!==404){this.failed.set(true);this.error.set('Unable to load existing application. Reload to retry.');}}});}
  submit(registration: NgForm){registration.form.markAllAsTouched();if(!this.gstChoice() || !this.gstStatus() || registration.invalid || !this.form.indiaKyc.accepted || !this.verified().email || !this.verified().mobile)return;if(this.busy()||this.failed()||(this.application()&&!this.reapplying())||this.region.country()!=='IN'||this.auth.currentUser()?.role?.toLowerCase()!=='customer')return;this.busy.set(true);this.error.set('');this.http.post<SellerApplicationResponse>(`${API_BASE_URL}/sellers/register`,this.form).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:r=>{this.application.set(r);this.reapplying.set(false);this.uploadSelected();},error:e=>{this.error.set(this.describeError(e));this.busy.set(false);}});}

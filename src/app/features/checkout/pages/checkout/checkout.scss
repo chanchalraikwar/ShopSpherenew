@@ -365,7 +365,7 @@ $danger: #dc2626;
     color: #4a443e;
   }
 
-  input {
+  input, select {
     width: 100%;
     min-height: 46px;
     padding: 12px 14px;
@@ -1222,7 +1222,7 @@ a:focus-visible {
   }
 
   .form-group {
-    input {
+    input, select {
       font-size: 16px;
     }
   }

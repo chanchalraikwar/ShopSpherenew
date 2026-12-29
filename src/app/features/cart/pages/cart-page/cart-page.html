@@ -148,6 +148,9 @@
           <span>{{ cartService.itemCount() }} items</span>
         </div>
 
+        @if (localization.country() === 'IN') {
+          <app-india-billing-summary />
+        } @else {
         <div class="summary-details">
           <div class="summary-row">
             <span>Subtotal</span>
@@ -170,6 +173,7 @@
           <strong>{{ cartService.subtotal() | localizedPrice }}</strong>
         </div>
 
+        }
         @if (canCheckout()) {
           <a routerLink="/checkout" class="checkout-button">
             Proceed to Checkout

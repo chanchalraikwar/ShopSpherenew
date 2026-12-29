@@ -53,11 +53,40 @@ export class ManageUsers implements OnInit {
 
   search = '';
   selectedRole = 'All';
+  selectedStatus = 'All';
+  stats = signal({total:0,customers:0,sellers:0,suspended:0});
+  detail = signal<import('rxjs').ObservedValueOf<ReturnType<AdminUsersService['details']>> | null>(null);
+  mode = signal<'create'|'edit'|null>(null);
+  form = {displayName:'',email:'',password:''};
+  editId = '';
+  expandedId = signal<string | null>(null);
+  detailLoading = signal(false);
+  detailError = signal('');
+  private detailRequest = 0;
+  closePanel() {
+    this.detailRequest++;
+    this.expandedId.set(null); this.detail.set(null); this.mode.set(null);
+    this.detailLoading.set(false); this.detailError.set(''); this.form.password = '';
+  }
+  startCreate() { this.closePanel(); this.form={displayName:'',email:'',password:''}; this.mode.set('create'); }
+  startEdit(u:AdminUser) { if(this.savingUserId()) return; if(this.expandedId()===u.id && this.mode()==='edit') {this.closePanel(); return;} this.closePanel(); this.expandedId.set(u.id); this.editId=u.id; this.form={displayName:u.displayName,email:u.email,password:''}; this.mode.set('edit'); }
+  view(u:AdminUser) {
+    if(this.savingUserId()) return;
+    if(this.expandedId()===u.id && this.mode()!=='edit') {this.closePanel(); return;}
+    this.closePanel(); this.expandedId.set(u.id); this.detailLoading.set(true);
+    const request = ++this.detailRequest;
+    this.adminUsersService.details(u.id).subscribe({
+      next:d=>{if(request===this.detailRequest){this.detail.set(d);this.detailLoading.set(false);}},
+      error:e=>{if(request===this.detailRequest){this.detailError.set(e.error?.message || 'Unable to load details.');this.detailLoading.set(false);}}
+    });
+  }
+  saveProfile() { if(this.savingUserId()) return; this.savingUserId.set('profile'); const request=this.mode()==='create'?this.adminUsersService.create(this.form):this.adminUsersService.edit(this.editId,this.form.displayName); request.subscribe({next:()=>{this.closePanel();this.savingUserId.set('');this.successMessage.set('User saved.');this.loadUsers();},error:e=>{this.savingUserId.set('');this.errorMessage.set(e.error?.message || 'Unable to save user. Check the form.');}}); }
+  toggleStatus(u:AdminUser) { if(this.savingUserId() || !confirm(`${u.isActive?'Suspend':'Activate'} ${u.email}?`)) return; this.savingUserId.set(u.id);this.adminUsersService.status(u.id,!u.isActive).subscribe({next:()=>{this.savingUserId.set('');this.closePanel();this.successMessage.set('Account status updated.');this.loadUsers();},error:e=>{this.savingUserId.set('');this.errorMessage.set(e.error?.message || 'Unable to update status.');}}); }
+
 
   readonly roles: UserRole[] = [
     'Customer',
-    'Seller',
-    'Admin'
+    'Seller'
   ];
 
   readonly selectedRoles =
@@ -69,6 +98,9 @@ export class ManageUsers implements OnInit {
 
   loadUsers(): void {
 
+    if(this.loading()) return;
+    this.closePanel();
+    this.adminUsersService.stats().subscribe({next:s=>this.stats.set(s),error:()=>this.errorMessage.set("Unable to load user statistics.")});
     this.loading.set(true);
     this.errorMessage.set('');
 
@@ -76,7 +108,7 @@ export class ManageUsers implements OnInit {
       this.search,
       this.selectedRole,
       this.page(),
-      this.pageSize
+      this.pageSize, this.selectedStatus
     ).subscribe({
 
       next: response => {

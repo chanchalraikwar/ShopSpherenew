@@ -25,6 +25,22 @@
 
   </header>
 
+  <div class="management-kpis">
+    <div>Total users <strong>{{stats().total}}</strong></div><div>Active customers <strong>{{stats().customers}}</strong></div><div>Active sellers <strong>{{stats().sellers}}</strong></div><div>Suspended <strong>{{stats().suspended}}</strong></div>
+  </div>
+  <button class="primary-button" (click)="startCreate()" [disabled]="!!savingUserId()">+ Add customer</button>
+  @if(mode() === 'create') {
+    <form class="management-panel" (ngSubmit)="saveProfile()">
+      <h2>{{mode()==='create'?'Add customer':'Edit customer'}}</h2>
+      <label>Name <input name="displayName" [(ngModel)]="form.displayName" required minlength="2" maxlength="100"></label>
+      @if(mode()==='create') {
+        <label>Email <input name="email" type="email" [(ngModel)]="form.email" required email></label>
+        <label>Initial password (12+ characters) <input name="password" type="password" autocomplete="new-password" [(ngModel)]="form.password" required minlength="12"></label>
+      }
+      <button class="primary-button" [disabled]="!!savingUserId() || form.displayName.trim().length < 2 || (mode()==='create' && (!form.email || form.password.length < 12))">Save</button>
+      <button type="button" class="secondary-button" (click)="mode.set(null); form.password=''" [disabled]="!!savingUserId()">Cancel</button>
+    </form>
+  }
   <section class="summary-card">
 
     <span>Total matching users</span>
@@ -67,6 +83,7 @@
 
     </div>
 
+    <div class="filter-field"><label for="status">Status</label><select id="status" [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()"><option>All</option><option>Active</option><option>Suspended</option></select></div>
     <button
       type="button"
       class="primary-button"
@@ -209,36 +226,50 @@
 
                 <td>
 
-                  @if (isRoleProtected(user)) {
-
-                    <span class="protected-label">
-                      Protected
-                    </span>
-
-                  } @else {
-
-                    <button
-                      type="button"
-                      class="save-button"
-                      [disabled]="
-                        !!savingUserId() ||
-                        selectedRoles()[user.id] === user.role
-                      "
-                      (click)="saveRole(user)">
-
-                      {{
-                        savingUserId() === user.id
-                          ? 'Saving...'
-                          : 'Save Role'
-                      }}
-
-                    </button>
-
-                  }
+                  <div class="user-actions">
+                    <span class="action-tooltip" data-tooltip="View user"><button type="button" class="action-icon action-view" aria-label="View user" (click)="view(user)" [disabled]="!!savingUserId()" [attr.aria-expanded]="expandedId() === user.id && mode() !== 'edit'"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
+                    @if (user.role === 'Customer') {
+                      <span class="action-tooltip" data-tooltip="Edit user"><button type="button" class="action-icon action-edit" aria-label="Edit user" (click)="startEdit(user)" [attr.aria-expanded]="expandedId() === user.id && mode() === 'edit'" [disabled]="!!savingUserId()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 3 5 5-12 12-6 1 1-6Z M13 6l5 5"/></svg></button></span>
+                      <span class="action-tooltip" [attr.data-tooltip]="user.isActive ? 'Suspend user' : 'Activate user'"><button type="button" class="action-icon" [class.action-suspend]="user.isActive" [class.action-activate]="!user.isActive" [attr.aria-label]="user.isActive ? 'Suspend user' : 'Activate user'" (click)="toggleStatus(user)" [disabled]="!!savingUserId()">
+                        @if (user.isActive) { <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg> } @else { <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg> }
+                      </button></span>
+                    }
+                    @if (isRoleProtected(user)) {
+                      <span class="protected-label">Protected</span>
+                    } @else {
+                      <span class="action-tooltip" [attr.data-tooltip]="selectedRoles()[user.id] === user.role ? 'No role changes' : 'Save role'"><button type="button" class="action-icon action-save" [attr.aria-label]="savingUserId() === user.id ? 'Saving role' : 'Save role'" [disabled]="!!savingUserId() || selectedRoles()[user.id] === user.role" (click)="saveRole(user)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z M7 3v6h10V3 M7 21v-8h10v8"/></svg></button></span>
+                    }
+                  </div>
 
                 </td>
 
               </tr>
+              @if (expandedId() === user.id) {
+                <tr class="expanded-row"><td colspan="6"><div class="slide-panel">
+                  @if (mode() === 'edit') {
+                    <form class="management-panel" (ngSubmit)="saveProfile()">
+                      <h2>Edit {{user.displayName}}</h2>
+                      <p>{{user.email}} · {{user.role}}</p>
+                      <label>Name <input name="displayName" [(ngModel)]="form.displayName" required minlength="2" maxlength="100"></label>
+                      <div class="panel-actions"><button class="primary-button" [disabled]="!!savingUserId() || form.displayName.trim().length < 2">Save</button>
+                      <button type="button" class="secondary-button" (click)="closePanel()" [disabled]="!!savingUserId()">Cancel</button></div>
+                    </form>
+                  } @else {
+                    @if (detailLoading()) { <p role="status">Loading user details…</p> }
+                    @else if (detailError()) { <p role="alert">{{detailError()}}</p><button type="button" class="secondary-button" (click)="closePanel()">Close</button> }
+                    @else {
+  @if(detail(); as d) {
+    <section class="management-panel"><button class="secondary-button" (click)="closePanel()">Close</button><h2>{{d.user.displayName}}</h2><p>{{d.user.email}} · {{d.user.role}}</p>
+      <h3>Recent orders (up to 50)</h3>
+      @for(o of d.orders; track o.id) { <p>{{o.orderNumber}} · {{o.status}} · {{o.total | currency:o.currencyCode}} · {{o.createdAtUtc | date:'mediumDate'}}</p> } @empty { <p>No orders.</p> }
+      <h3>Administrative activity (up to 100)</h3>
+      @for(a of d.activity; track $index) { <p>{{a.action}} · {{a.atUtc | date:'medium'}} · {{a.actorId}}</p> } @empty { <p>No recorded activity.</p> }
+    </section>
+  }
+                    }
+                  }
+                </div></td></tr>
+              }
 
             }
 

@@ -520,41 +520,16 @@
 
             <div class="form-group">
 
-              <label for="city">
-                City *
-              </label>
-
-              <input
-                id="city"
-                type="text"
-                formControlName="city"
-                placeholder="Mississauga"
-                autocomplete="address-level2"
-                maxlength="100"
-                [readOnly]="isBusy()"
-              />
-
-              @if (
-                controls.city.touched &&
-                controls.city.invalid
-              ) {
-
-                <small class="validation-error">
-
-                  Enter a valid city.
-
-                </small>
-
-              }
-
-            </div>
-
-            <div class="form-group">
-
               <label for="province">
                 Province / State *
               </label>
 
+              @if (localization.country() === 'IN') {
+                <select id="province" formControlName="province" (change)="changeIndiaState()">
+                  <option value="">Select state / UT</option>
+                  @for (state of indiaStates; track state) { <option [value]="state">{{state}}</option> }
+                </select>
+              } @else {
               <input
                 id="province"
                 type="text"
@@ -564,6 +539,7 @@
                 maxlength="100"
                 [readOnly]="isBusy()"
               />
+              }
 
               @if (
                 controls.province.touched &&
@@ -580,6 +556,46 @@
 
             </div>
 
+            <div class="form-group">
+
+              <label for="city">
+                City *
+              </label>
+
+              @if (localization.country() === 'IN') {
+                <select id="city" [value]="otherCity() ? '__other__' : controls.city.value" (change)="changeIndiaCity($any($event.target).value)" [disabled]="isBusy() || !deliveryProvince()">
+                  <option value="">Select city</option>
+                  @for (city of citiesFor(deliveryProvince()); track city) { <option [value]="city">{{city}}</option> }
+                  <option value="__other__">Other city / town</option>
+                </select>
+                @if (otherCity()) { <input formControlName="city" placeholder="Enter city / town" maxlength="100" [readOnly]="isBusy()" /> }
+              } @else {
+              <input
+                id="city"
+                type="text"
+                formControlName="city"
+                placeholder="Mississauga"
+                autocomplete="address-level2"
+                maxlength="100"
+                [readOnly]="isBusy()"
+              />
+              }
+
+              @if (
+                controls.city.touched &&
+                controls.city.invalid
+              ) {
+
+                <small class="validation-error">
+
+                  Enter a valid city.
+
+                </small>
+
+              }
+
+            </div>
+
           </div>
 
           <!-- POSTAL CODE AND COUNTRY -->
@@ -589,16 +605,16 @@
             <div class="form-group">
 
               <label for="postalCode">
-                Postal Code *
+                {{ localization.country() === 'IN' ? 'PIN Code (optional)' : 'Postal Code *' }}
               </label>
 
               <input
                 id="postalCode"
                 type="text"
                 formControlName="postalCode"
-                placeholder="A1A 1A1"
+                [placeholder]="localization.country() === 'IN' ? '6-digit PIN code (optional)' : 'Postal / ZIP code'"
                 autocomplete="postal-code"
-                maxlength="20"
+                [attr.maxlength]="localization.country() === 'IN' ? 6 : 20"
                 [readOnly]="isBusy()"
               />
 
@@ -609,7 +625,7 @@
 
                 <small class="validation-error">
 
-                  Enter a valid postal code.
+                  {{ localization.country() === 'IN' ? 'Enter a valid six-digit PIN code, or leave it blank.' : 'Enter a valid postal code.' }}
 
                 </small>
 
@@ -791,6 +807,9 @@
 
         <!-- ORDER TOTALS -->
 
+        @if (localization.country() === 'IN') {
+          <app-india-billing-summary [province]="deliveryProvince()" (ready)="gstReady.set($event)" (failure)="gstError.set($event)" />
+        } @else {
         <div class="summary-breakdown">
 
           <div class="summary-row">
@@ -835,6 +854,7 @@
 
         </div>
 
+        }
         <p class="summary-disclaimer">
 
           All prices are in {{localization.currency()}}.

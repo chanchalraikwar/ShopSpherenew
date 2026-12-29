@@ -28,9 +28,9 @@
 <label>Email *<input name="businessEmail" [(ngModel)]="form.businessEmail" type="email" email required readonly /></label>
 <label>Indian mobile (+91 optional) *<input name="phoneNumber" [(ngModel)]="form.phoneNumber" type="tel" readonly required pattern="(\+91)?[6-9][0-9]{9}" /></label>
 <label>Registered address *<input name="address" [(ngModel)]="form.address" type="text" required /></label>
-<label>City *<input name="city" [(ngModel)]="form.city" type="text" required /></label>
-<label>PIN code *<input name="postalCode" [(ngModel)]="form.postalCode" type="text" required pattern="[1-9][0-9]{5}" /></label>
-<label>State / UT *<select name="province" [(ngModel)]="form.province" required><option value="">Select state</option>@for(s of states;track s){<option [value]="s">{{s}}</option>}</select></label>
+<label>State / UT *<select name="province" [ngModel]="form.province" (ngModelChange)="changeState($event)" required><option value="">Select state</option>@for(s of states;track s){<option [value]="s">{{s}}</option>}</select></label>
+<label>City *<select name="cityChoice" [ngModel]="otherCity?'__other__':form.city" (ngModelChange)="chooseCity($event)" [disabled]="!form.province" required><option value="">Select city</option>@for(c of citiesFor(form.province);track c){<option [value]="c">{{c}}</option>}<option value="__other__">Other city / town</option></select>@if(otherCity){<input name="city" [(ngModel)]="form.city" required maxlength="100" placeholder="Enter city or town" />}</label>
+<label>PIN code (optional)<input name="postalCode" [(ngModel)]="form.postalCode" type="text" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" /></label>
 </div></section>
 <section><h2>Identity, tax and settlement details</h2><p>Pre-registration only. Do not enter full Aadhaar, PAN or bank account numbers. Secure document verification will follow.</p><div class="fields"><label>Store name *<input name="storeName" [(ngModel)]="form.indiaKyc.storeName" required /></label>
 <label>Owner / authorized representative *<input name="ownerName" [(ngModel)]="form.indiaKyc.ownerName" required /></label>
