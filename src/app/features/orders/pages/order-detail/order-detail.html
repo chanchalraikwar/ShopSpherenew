@@ -213,6 +213,13 @@
         <div class="summary-row">
           <span>Tax</span>
           <span>{{ currentOrder.tax | currency:(currentOrder.currencyCode || 'CAD') }}</span>
+          @if (currentOrder.indiaGstLines?.length) {
+            <div style="grid-column: 1 / -1">
+              @for (line of currentOrder.indiaGstLines; track $index) {
+                <div>HSN {{line.hsnCode}} · GST {{line.rate}}%: CGST {{line.cgst | currency:'INR'}}, SGST {{line.sgst | currency:'INR'}}, UTGST {{line.utgst | currency:'INR'}}, IGST {{line.igst | currency:'INR'}}</div>
+              }
+            </div>
+          }
         </div>
 
         <div class="summary-row total">

@@ -795,7 +795,7 @@
 
           <div class="summary-row">
 
-            <span>Subtotal</span>
+            <span>{{ localization.currency() === 'INR' ? 'Items (GST inclusive)' : 'Subtotal' }}</span>
 
             <strong>
 
@@ -817,7 +817,7 @@
 
             <span>Tax</span>
 
-            <span>Confirmed with order</span>
+            <span>{{ localization.currency() === 'INR' ? 'Included in item prices; breakdown on order' : 'Confirmed with order' }}</span>
 
           </div>
 
