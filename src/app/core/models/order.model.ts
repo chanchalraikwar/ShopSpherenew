@@ -29,7 +29,24 @@ export interface OrderItemResponse {
   lineTotal: number;
 }
 
+export interface IndiaGstLine {
+  productId: string;
+  hsnCode: string;
+  sellerName: string;
+  sellerAddress: string;
+  gstin: string;
+  placeOfSupply: string;
+  rate: number;
+  taxableValue: number;
+  cgst: number;
+  sgst: number;
+  utgst: number;
+  igst: number;
+  tax: number;
+}
+
 export interface OrderResponse {
+  indiaGstLines?: IndiaGstLine[] | null;
   orderNumber?: string;
   returnStatus?: string | null;
   returnReason?: string | null;
