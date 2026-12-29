@@ -127,6 +127,8 @@ export const routes: Routes = [
     path: 'login',
     component: Login
   },
+  { path: 'forgot-password', loadComponent: () => import('./features/auth/pages/password-recovery/password-recovery').then(m => m.PasswordRecovery), data: { reset: false } },
+  { path: 'reset-password', loadComponent: () => import('./features/auth/pages/password-recovery/password-recovery').then(m => m.PasswordRecovery), data: { reset: true } },
   {
     path: 'register',
     component: Register
