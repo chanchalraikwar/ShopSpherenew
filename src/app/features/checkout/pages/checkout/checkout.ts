@@ -1,3 +1,6 @@
+import { HttpClient } from '@angular/common/http';
+import { API_BASE_URL } from '../../../../core/config/api.config';
+interface SavedAddress { label:string;recipient:string;line1:string;city:string;state:string;postalCode:string;country:string;phone:string;isDefault:boolean; }
 import { INDIA_STATES, citiesFor } from '../../../../core/localization/india-locations';
 import { IndiaBillingSummary } from '../../../../core/billing/india-billing-summary';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -251,6 +254,9 @@ export class Checkout {
   changeIndiaCity(value: string): void { this.otherCity.set(value === '__other__'); this.controls.city.setValue(value === '__other__' ? '' : value); }
   readonly deliveryProvince = toSignal(this.checkoutForm.controls.province.valueChanges, {initialValue: this.checkoutForm.controls.province.value});
 
+  private readonly profileHttp=inject(HttpClient);
+  readonly savedAddresses=signal<SavedAddress[]>([]);
+  applySavedAddress(index:string){if(index==='')return;const a=this.savedAddresses()[Number(index)];if(!a)return;this.gstReady.set(false);this.otherCity.set(!citiesFor(a.state).includes(a.city));this.checkoutForm.patchValue({fullName:a.recipient,phone:a.phone,address:a.line1,city:a.city,province:a.state,postalCode:a.postalCode,country:this.localization.countryName()});}
   constructor() {
 
     effect(() => {
@@ -258,6 +264,7 @@ export class Checkout {
       this.checkoutForm.controls.postalCode.updateValueAndValidity({emitEvent: false});
     });
     this.populateCustomerInformation();
+    effect(()=>{if(this.isRegisteredUser()){this.profileHttp.get<{preferences:{addresses:SavedAddress[]}}>(`${API_BASE_URL}/profile`).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({next:r=>this.savedAddresses.set(r.preferences.addresses.filter(a=>a.country.toLowerCase()===this.localization.countryName().toLowerCase())),error:()=>this.savedAddresses.set([])});}else this.savedAddresses.set([]);});
   }
 
   // ==========================================

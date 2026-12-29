@@ -356,6 +356,7 @@
         <div class="section-heading">
 
           <h2>Shipping Information</h2>
+@if(savedAddresses().length){<label>Saved delivery address <select (change)="applySavedAddress($any($event.target).value)"><option value="">Enter manually</option>@for(a of savedAddresses();track $index){<option [value]="$index">{{a.label}} — {{a.line1}}, {{a.city}}</option>}</select></label>}
 
           <p>
             All fields marked with * are required.

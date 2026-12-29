@@ -1,48 +1,17 @@
-
-<section class="profile-container">
-
-  <div class="profile-card">
-
-    <div class="profile-avatar">
-      {{ authService.currentUser()?.displayName?.charAt(0)?.toUpperCase() || 'U' }}
-    </div>
-
-    <h1>My Account</h1>
-    <p class="subtitle">Manage your ShopSphere account</p>
-
-    @if (authService.currentUser(); as user) {
-
-      <div class="profile-details">
-
-        <div class="detail-row">
-          <span>Full Name</span>
-          <strong>{{ user.displayName }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Email Address</span>
-          <strong>{{ user.email }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Account Role</span>
-          <strong>{{ user.role }}</strong>
-        </div>
-
-      </div>
-
-      <button class="logout-button" (click)="logout()">
-        Sign Out
-      </button>
-
-    } @else {
-
-      <p>No user information available.</p>
-
-      <a routerLink="/login">Sign In</a>
-
-    }
-
-  </div>
-
+<section class="account"><header><p>SHOPSPHERE / MY ACCOUNT</p><h1>{{tr('Manage your account')}}</h1></header>
+@if(error()){<p role="alert" class="error">{{error()}}</p>}
+@if(message()){<p role="status" class="success">{{message()}}</p>}
+@if(data(); as d){<div class="layout"><aside><div class="avatar">@if(d.preferences.photo){<img [src]="d.preferences.photo" alt="Profile photo">}@else { <span>{{d.displayName.charAt(0).toUpperCase()}}</span> }</div><strong>{{d.displayName}}</strong><small>{{d.email}}</small>
+@for(t of tabs;track t){<button type="button" [class.selected]="tab()===t" (click)="selectTab(t)">{{tr(t)}}</button>}
+<a routerLink="/orders">{{tr('My orders')}}</a><a routerLink="/help-support">Help &amp; support</a>@if(d.role==='Customer'){<a routerLink="/seller/apply">Become a seller</a>}<button type="button" (click)="logout()">{{tr('Sign out')}}</button></aside>
+<main><h2>{{tr(tab())}}</h2><fieldset [disabled]="busy()">
+@switch(tab()){
+@case('Personal information'){<label>{{tr('Profile photo')}}<input type="file" accept="image/png,image/jpeg" (change)="uploadPhoto($event)"></label>@if(d.preferences.photo){<button type="button" (click)="removePhoto()">{{tr('Remove photo')}}</button>}<label>{{tr('Full name')}}<input [(ngModel)]="d.displayName" maxlength="100" required></label><label>Email (read only)<input [value]="d.email" readonly></label><label>Mobile number (unverified)<input [(ngModel)]="d.preferences.phone" maxlength="30" type="tel"></label><label>Role<input [value]="d.role" readonly></label>}
+@case('Addresses'){<p>Save up to ten addresses. Select a saved address during checkout.</p>@for(a of d.preferences.addresses;track $index;let i=$index){<article><div class="actions"><strong>Address {{i+1}}</strong><button type="button" title="Remove address" (click)="removeAddress(i)">Remove</button></div><label>Label<input [(ngModel)]="a.label" maxlength="30"></label><label>Recipient<input [(ngModel)]="a.recipient" maxlength="100"></label><label>Street address<input [(ngModel)]="a.line1" maxlength="200"></label><div class="fields"><label>City<input [(ngModel)]="a.city"></label><label>State / province<input [(ngModel)]="a.state"></label><label>PIN / postal code<input [(ngModel)]="a.postalCode"></label><label>Country<input [(ngModel)]="a.country"></label></div><label>Phone<input [(ngModel)]="a.phone" type="tel"></label><button type="button" [disabled]="a.isDefault" (click)="makeDefault(i)">{{a.isDefault?'Default address':'Set default'}}</button></article>}<button type="button" [disabled]="d.preferences.addresses.length>=10" (click)="addAddress()">+ Add address</button>}
+@case('Login & security'){<label>Current password<input type="password" autocomplete="current-password" [(ngModel)]="currentPassword"></label><label>New password<input type="password" autocomplete="new-password" [(ngModel)]="newPassword"></label><label>Confirm password<input type="password" autocomplete="new-password" [(ngModel)]="confirmPassword"></label><p>Use at least 12 characters. You will be signed out after changing your password.</p><button class="primary" type="button" (click)="changePassword()">Change password</button><button type="button" (click)="revokeAll()">Sign out all devices</button>}
+@case('Wishlist'){@for(w of wishlist();track w.id){<article><a [routerLink]="['/products',w.id]">{{w.name}}</a><p>{{w.currencyCode}} {{w.price}}</p><button type="button" (click)="removeWish(w.id)">Remove</button></article>}@empty{<p>No saved products.</p>}}
+@case('Preferences'){<label>Preferred language<select [(ngModel)]="d.preferences.language"><option>English</option><option>Hindi</option></select></label><label class="check"><input type="checkbox" [(ngModel)]="d.preferences.marketing"> Receive marketing offers</label><p>Hindi is available for selected account labels. Marketing delivery is not connected.</p>}
+}
+@if(tab()!=='Login & security' && tab()!=='Wishlist'){<button class="primary" type="button" (click)="save()">{{tr('Save changes')}}</button>}
+</fieldset></main></div>}@else if(busy()){<p>Loading profile…</p>}@else{<button (click)="load()">Retry</button>}
 </section>

@@ -1,3 +1,5 @@
+import { HttpClient } from '@angular/common/http';
+import { API_BASE_URL } from '../../../../core/config/api.config';
 import { CustomerReviews } from '../../components/customer-reviews';
 import { StarRating } from '../../components/star-rating';
 import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
@@ -39,6 +41,8 @@ export class ProductDetail implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly cartService = inject(CartService);
 
+  private readonly wishlistHttp=inject(HttpClient);
+  saveWishlist(){const p=this.product();if(!p)return;this.wishlistHttp.put(`${API_BASE_URL}/wishlist/${p.id}`,{}).subscribe({next:()=>this.notification.set('Saved to wishlist.'),error:e=>this.notification.set(e.status===401||e.status===403?'Sign in to save products.':'Unable to save product.')});}
   readonly selectedImage = signal('');
   galleryImages(product: Product): string[] {
     return [...new Set([product.imageUrl, ...(product.imageUrls ?? [])].filter(Boolean))];
