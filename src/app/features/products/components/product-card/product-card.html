@@ -7,6 +7,10 @@
     [routerLink]="['/products', product.id]"
     [attr.aria-label]="'View ' + product.name">
 
+
+          @if ((product.discountPercent ?? 0) > 0) {
+            <span class="sale-discount-badge">{{ product.discountPercent }}% OFF</span>
+          }
     <img
       [src]="product.imageUrl || fallbackImage"
       [alt]="product.name"
@@ -36,6 +40,9 @@
 <app-star-rating [rating]="product.averageRating ?? 0" [count]="product.reviewCount ?? 0" />
     <!-- Price -->
     <div class="price">
+      @if ((product.discountPercent ?? 0) > 0) {
+        <del style="color:#777;font-size:0.75em;margin:0 6px">{{ (product.originalPrice ?? product.price) | localizedPrice: (product.currencyCode || 'CAD') }}</del>
+      }
       {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
     </div>
 

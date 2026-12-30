@@ -37,6 +37,10 @@
     <div class="product-gallery">
 
       <div class="product-image-container">
+          @if ((item.discountPercent ?? 0) > 0) {
+            <span class="sale-discount-badge">{{ item.discountPercent }}% OFF</span>
+          }
+
 
         @if (item.stockQuantity > 0 && item.isActive) {
           <span class="image-badge">Available now</span>
@@ -80,6 +84,10 @@
       </div>
 
       <div class="product-price">
+      @if ((item.discountPercent ?? 0) > 0) {
+        <span style="display:inline-block;background:#e8f5e9;color:#166534;padding:4px 8px;border-radius:6px;font-size:13px;font-weight:700">{{ item.discountPercent }}% OFF</span>
+        <del style="color:#777;font-size:0.75em;margin:0 6px">{{ (item.originalPrice ?? item.price) | localizedPrice: (item.currencyCode || 'CAD') }}</del>
+      }
         {{ item.price | localizedPrice: (item.currencyCode || 'CAD') }}
       </div>
 
@@ -264,6 +272,10 @@
             [routerLink]="['/products', related.id]">
 
             <div class="related-image">
+          @if ((related.discountPercent ?? 0) > 0) {
+            <span class="sale-discount-badge">{{ related.discountPercent }}% OFF</span>
+          }
+
               <img
                 [src]="related.imageUrl"
                 [alt]="related.name"
@@ -274,6 +286,10 @@
               <span>{{ related.category }}</span>
               <h3>{{ related.name }}</h3>
               <app-star-rating [rating]="related.averageRating ?? 0" [count]="related.reviewCount ?? 0" />
+
+              @if ((related.discountPercent ?? 0) > 0) {
+                <del class="sale-original-price">{{ (related.originalPrice ?? related.price) | localizedPrice: (related.currencyCode || 'CAD') }}</del>
+              }
               <strong>
                 {{ related.price | localizedPrice: (related.currencyCode || 'CAD') }}
               </strong>

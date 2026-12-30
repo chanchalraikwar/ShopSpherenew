@@ -320,3 +320,7 @@
 .add-to-cart-button:not(:disabled) { background:#b83c1d; }
 .add-to-cart-button:hover:not(:disabled) { background:#963018; }
 
+
+/* Automatic product promotion */
+.sale-discount-badge { position:absolute; top:12px; right:12px; z-index:3; background:#15803d; color:#fff; padding:7px 11px; border-radius:6px; font-size:12px; font-weight:800; line-height:1.2; pointer-events:none; box-shadow:0 2px 6px #0002; }
+.sale-original-price { color:#737373; font-size:12px; font-weight:400; text-decoration:line-through; }

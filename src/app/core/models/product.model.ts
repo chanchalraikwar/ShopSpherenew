@@ -23,6 +23,8 @@ export interface Product {
   name: string;
   description: string;
   price: number;
+  originalPrice?: number;
+  discountPercent?: number;
   countryCode?: string;
   currencyCode?: string;
   category: string;

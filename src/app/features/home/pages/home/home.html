@@ -164,6 +164,10 @@
           class="product-image"
           [routerLink]="['/products', product.id]">
 
+
+          @if ((product.discountPercent ?? 0) > 0) {
+            <span class="sale-discount-badge">{{ product.discountPercent }}% OFF</span>
+          }
           <span
             class="stock-badge"
             [ngClass]="{
@@ -209,6 +213,10 @@
 
             <div class="price-block">
               <small>PRICE</small>
+
+              @if ((product.discountPercent ?? 0) > 0) {
+                <del class="sale-original-price">{{ (product.originalPrice ?? product.price) | localizedPrice: (product.currencyCode || 'CAD') }}</del>
+              }
               <strong class="product-price">
                 {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
               </strong>
@@ -317,6 +325,10 @@
           class="product-image"
           [routerLink]="['/products', product.id]">
 
+
+          @if ((product.discountPercent ?? 0) > 0) {
+            <span class="sale-discount-badge">{{ product.discountPercent }}% OFF</span>
+          }
           <span
             class="stock-badge"
             [class.sold-out]="product.stockQuantity <= 0">
@@ -353,6 +365,10 @@
 
             <div class="price-block">
               <small>PRICE</small>
+
+              @if ((product.discountPercent ?? 0) > 0) {
+                <del class="sale-original-price">{{ (product.originalPrice ?? product.price) | localizedPrice: (product.currencyCode || 'CAD') }}</del>
+              }
               <strong class="product-price">
                 {{ product.price | localizedPrice: (product.currencyCode || 'CAD') }}
               </strong>
