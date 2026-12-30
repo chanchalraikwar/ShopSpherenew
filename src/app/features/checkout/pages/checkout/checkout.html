@@ -678,6 +678,13 @@
 
           }
 
+          @if (localization.country() === 'IN') {
+            <fieldset style="margin: 16px 0; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px">
+              <legend>Payment method</legend>
+              <label style="display:block;padding:8px"><input type="radio" name="paymentMethod" [checked]="!cashOnDelivery()" (change)="cashOnDelivery.set(false)" [disabled]="isBusy()"> Online payment (UPI / card)</label>
+              <label style="display:block;padding:8px"><input type="radio" name="paymentMethod" [checked]="cashOnDelivery()" (change)="cashOnDelivery.set(true)" [disabled]="isBusy()"> Cash on Delivery — pay when your order arrives</label>
+            </fieldset>
+          }
           <!-- CREATE ORDER BUTTON -->
 
           <button
@@ -696,7 +703,7 @@
 
             } @else {
 
-              Create Order &amp; Continue to Payment
+              {{ localization.country() === "IN" && cashOnDelivery() ? "Place Order — Cash on Delivery" : "Create Order & Continue to Payment" }}
 
             }
 
@@ -730,7 +737,7 @@
 
             </svg>
 
-            Payment is processed securely through Razorpay UPI (India) or Stripe.
+            {{ localization.country() === "IN" && cashOnDelivery() ? "Pay the order total when delivered." : "Payment is processed securely through Razorpay UPI (India) or Stripe." }}
 
           </div>
 

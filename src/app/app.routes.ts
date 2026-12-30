@@ -274,6 +274,11 @@ export const routes: Routes = [
   // ==========================================
 
   {
+    path: 'admin/returns',
+    loadComponent: () => import('./features/admin/pages/admin-returns/admin-returns').then(m => m.AdminReturns),
+    canActivate: [adminGuard]
+  },
+  {
     path: 'admin/orders/:id',
     component: AdminOrderDetail,
     canActivate: [adminGuard]

@@ -1,5 +1,6 @@
 
 export interface CreateOrderRequest {
+  paymentMethod?: "Online" | "CashOnDelivery";
   shippingAddress: ShippingAddress;
   items: CreateOrderItem[];
 }
@@ -54,6 +55,14 @@ export interface OrderResponse {
   returnReason?: string | null;
   returnRequestedAtUtc?: string | null;
   returnEmailStatus?: string | null;
+  returnAdminNote?: string | null;
+  returnApprovedAtUtc?: string | null;
+  returnReceivedAtUtc?: string | null;
+  returnRejectedAtUtc?: string | null;
+  returnRefundedAtUtc?: string | null;
+  returnRefundReference?: string | null;
+  returnRefundAmount?: number | null;
+
   id: string;
   customerName: string;
   email: string;
@@ -66,6 +75,7 @@ export interface OrderResponse {
   countryCode?: string;
   currencyCode?: string;
   status: string;
+  paymentMethod?: string;
   paymentStatus: string;
   createdAtUtc: string;
 }

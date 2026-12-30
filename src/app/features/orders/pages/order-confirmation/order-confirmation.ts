@@ -193,7 +193,14 @@ export class OrderConfirmation implements OnInit {
       ?.toLowerCase() === 'expired'
   );
 
+  readonly isCashOnDelivery = computed(() => {
+    const order = this.order();
+    return order?.paymentMethod?.toLowerCase() === 'cashondelivery' ||
+      order?.paymentStatus?.toLowerCase() === 'cashondelivery';
+  });
+
   readonly isPaymentPending = computed(() => {
+    if (this.isCashOnDelivery()) return false;
 
     const order =
       this.order();
@@ -277,6 +284,8 @@ export class OrderConfirmation implements OnInit {
 
       return 'Order Cancelled';
     }
+
+    if (this.isCashOnDelivery()) return 'Pay on Delivery';
 
     if (this.verifyingPayment()) {
 

@@ -127,7 +127,10 @@
       <!-- PAYMENT SUCCESS -->
       <!-- ==================================== -->
 
-      @if (isPaid() && !isCancelled()) {
+      @if (isCashOnDelivery() && !isPaid() && !isCancelled()) {
+        <h1>Order Confirmed!</h1>
+        <p class="subtitle">Cash on Delivery — pay when your order arrives.</p>
+      } @else if (isPaid() && !isCancelled()) {
 
         <div class="success-icon">
 
@@ -303,7 +306,7 @@
       <!-- PAYMENT MESSAGES -->
       <!-- ==================================== -->
 
-      @if (paymentMessage()) {
+      @if (!isCashOnDelivery() && paymentMessage()) {
 
         <div
           class="payment-message"
@@ -891,6 +894,16 @@
       <!-- ==================================== -->
 
       <div class="confirmation-actions">
+        @if (isCashOnDelivery()) {
+          <div class="payment-security-note" role="status">
+            <strong>Payment method: Cash on Delivery</strong>
+            @if (!isPaid() && !isCancelled()) {
+              <p>Amount payable on delivery: {{ currentOrder.total | currency:(currentOrder.currencyCode || 'INR') }}</p>
+              <p>No online payment is required.</p>
+            }
+          </div>
+        }
+
 
         @if (
           isPaymentPending() &&
@@ -957,7 +970,7 @@
 
         <!-- PAYMENT VERIFICATION -->
 
-        @if (verifyingPayment()) {
+        @if (!isCashOnDelivery() && verifyingPayment()) {
 
           <div class="verification-message" role="status">
 

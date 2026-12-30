@@ -70,6 +70,7 @@ import {
   styleUrl: './checkout.scss'
 })
 export class Checkout {
+  readonly cashOnDelivery = signal(false);
   readonly localization = inject(LocalizationService);
 
   // ==========================================
@@ -423,6 +424,7 @@ export class Checkout {
     // ========================================
 
     const request: CreateOrderRequest = {
+      paymentMethod: this.localization.country() === "IN" && this.cashOnDelivery() ? "CashOnDelivery" : "Online",
 
       shippingAddress:
         this.checkoutForm.getRawValue(),
@@ -542,7 +544,7 @@ export class Checkout {
 
               this.successMessage.set(
                 'Your guest order has been created. ' +
-                'Please save your tracking details before payment.'
+                'Please save your tracking details before continuing.'
               );
 
               this.cartService.clearCart();

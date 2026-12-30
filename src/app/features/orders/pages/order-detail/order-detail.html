@@ -66,7 +66,7 @@
               <p>Quantity: {{ item.quantity }}</p>
               <strong>{{ item.lineTotal | currency:(currentOrder.currencyCode || 'CAD') }}</strong>
             </div>
-            <span class="payment-label" [class.paid]="isPaymentConfirmed()">{{ currentOrder.paymentStatus }}</span>
+            <span class="payment-label" [class.paid]="isPaymentConfirmed()">{{ currentOrder.paymentMethod === 'CashOnDelivery' || currentOrder.paymentStatus === 'CashOnDelivery' ? 'Cash on Delivery — ' + (currentOrder.paymentStatus === 'CashOnDelivery' ? 'Pay on Delivery' : currentOrder.paymentStatus) : currentOrder.paymentStatus }}</span>
           </div>
         }
       </section>
@@ -148,19 +148,22 @@
             @if (returnError) { <p role="alert">{{ returnError }}</p> }
           </div>
         }
+      }
         @if (currentOrder.returnStatus) {
           <section class="return-form" aria-live="polite">
             <h3>Return Tracking</h3>
             <div class="status-timeline">
               @for (stage of ['Requested','Approved','Returned','Refunded']; track stage; let i = $index) {
-                <div class="timeline-step" [class.completed]="i === 0"><div class="timeline-marker">{{ i === 0 ? '✓' : i + 1 }}</div><span>{{ stage }}</span></div>
+                <div class="timeline-step" [class.completed]="i <= returnStage(currentOrder.returnStatus)"><div class="timeline-marker">{{ i <= returnStage(currentOrder.returnStatus) ? '✓' : i + 1 }}</div><span>{{ stage }}</span></div>
               }
             </div>
-            <p>Return requested. Awaiting approval.</p>
-            @if (currentOrder.returnEmailStatus === 'Failed' || currentOrder.returnEmailStatus === 'Pending') { <p>Return saved. Support email has not been confirmed.</p> }
+            <p>{{ returnMessage(currentOrder.returnStatus) }}</p>
+            @if (currentOrder.returnAdminNote) { <p>{{ currentOrder.returnAdminNote }}</p> }
+            @if (currentOrder.returnRefundAmount != null) { <p>Refund: {{ currentOrder.returnRefundAmount | currency:(currentOrder.currencyCode || 'INR') }}</p> }
+            <button type="button" class="purchase-button" (click)="retryLoadOrder()">Refresh return status</button>
+            @if (currentOrder.returnStatus === 'Return Requested' && (currentOrder.returnEmailStatus === 'Failed' || currentOrder.returnEmailStatus === 'Pending')) { <p>Return saved. Support email has not been confirmed.</p> }
           </section>
         }
-      }
       <a class="details-button" href="#order-shipping" (click)="scrollToDetails($event)">View Order Details</a>
       <hr>
       <!-- Shipping Address -->
@@ -232,7 +235,7 @@
 
           <strong
             [class.payment-success]="isPaymentConfirmed()">
-            {{ currentOrder.paymentStatus }}
+            {{ currentOrder.paymentMethod === 'CashOnDelivery' || currentOrder.paymentStatus === 'CashOnDelivery' ? 'Cash on Delivery — ' + (currentOrder.paymentStatus === 'CashOnDelivery' ? 'Pay on Delivery' : currentOrder.paymentStatus) : currentOrder.paymentStatus }}
           </strong>
         </div>
 

@@ -110,7 +110,9 @@
 
             <div class="order-actions">
 
-              @if (order.paymentStatus === 'Pending') {
+              @if (order.paymentMethod?.toLowerCase() === 'cashondelivery' || order.paymentStatus === 'CashOnDelivery') {
+                <span>Cash on Delivery — {{ order.paymentStatus === 'Paid' ? 'Paid' : order.paymentStatus === 'Cancelled' ? 'Cancelled' : 'Pay on Delivery' }}</span>
+              } @else if (order.paymentStatus === 'Pending') {
 
                 <button
                   type="button"

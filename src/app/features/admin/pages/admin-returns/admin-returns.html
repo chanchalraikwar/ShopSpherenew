@@ -1,0 +1,22 @@
+<main class="returns-page">
+  <header><small>SHOPSPHERE MANAGEMENT</small><h1>Manage Returns</h1><p>Review requests, confirm receipt and record verified refunds.</p></header>
+  <div class="metrics">@for (stage of stages; track stage) { <button (click)="status=stage; load()" [disabled]="busy()"><span>{{stage}}</span><strong>{{data()?.summary?.[stage] ?? 0}}</strong></button> }</div>
+  <div class="filters"><select [(ngModel)]="status" (change)="load()" [disabled]="busy()"><option value="">All returns</option>@for(stage of stages; track stage){<option [value]="stage">{{stage}}</option>}</select><input [(ngModel)]="query" placeholder="Order number, customer or email" (keyup.enter)="load()"><button (click)="load()" [disabled]="busy()">Search / Refresh</button></div>
+  @if(error()){<p class="error" role="alert">{{error()}}</p>} @if(message()){<p role="status">{{message()}}</p>}
+  @if(busy()){<p>Loading…</p>}
+  <div class="layout"><section class="panel"><h2>Return requests</h2>
+  @for(row of data()?.items ?? []; track row.id){<button class="request" (click)="select(row)" [disabled]="busy()"><strong>{{row.orderNumber || row.id}}</strong><span>{{row.customerName}} · {{row.returnStatus}}</span><span>{{row.total | currency:(row.currencyCode || 'INR')}}</span></button>} @empty {<p>No return requests found.</p>}
+  <div class="filters"><button (click)="load(page-1)" [disabled]="busy() || page<=1">Previous</button><span>Page {{page}}</span><button (click)="load(page+1)" [disabled]="busy() || page*20 >= (data()?.totalItems ?? 0)">Next</button></div></section>
+  @if(selected(); as row){<section class="panel"><h2>{{row.orderNumber || row.id}}</h2><p>{{row.customerName}} · {{row.email}}</p><p>{{row.returnStatus}} · {{row.paymentMethod}} / {{row.paymentStatus}}</p><p>Reason: {{row.returnReason}}</p><p>Requested: {{row.returnRequestedAtUtc | date:'medium'}}</p>
+  @for(item of row.items; track $index){<p>{{item.productName}} × {{item.quantity}}</p>}
+  <p>Order total: <strong>{{row.total | currency:(row.currencyCode || 'INR')}}</strong></p>
+  @if(row.returnAdminNote){<p>Admin note: {{row.returnAdminNote}}</p>}
+  @if(row.returnApprovedAtUtc){<p>Approved: {{row.returnApprovedAtUtc | date:'medium'}}</p>}
+  @if(row.returnReceivedAtUtc){<p>Received: {{row.returnReceivedAtUtc | date:'medium'}}</p>}
+  @if(row.returnRejectedAtUtc){<p>Rejected: {{row.returnRejectedAtUtc | date:'medium'}}</p>}
+  @if(row.returnStatus==='Return Requested'){<label>Customer-visible note / rejection reason<textarea [(ngModel)]="note" maxlength="1000"></textarea></label><div class="filters"><button (click)="act('approve')" [disabled]="busy()">Approve</button><button class="danger" (click)="act('reject')" [disabled]="busy() || !note.trim()">Reject</button></div>}
+  @if(row.returnStatus==='Return Approved'){<p>Confirm only after physical receipt and inspection.</p><button (click)="act('receive')" [disabled]="busy()">Confirm received</button>}
+  @if(row.returnStatus==='Returned'){<p>Issue the full refund through the payment provider or verified manual transfer first. This page records it; it does not send money.</p><label>Refund transaction reference<input [(ngModel)]="reference" maxlength="200"></label><label class="check"><input type="checkbox" [(ngModel)]="confirmed"> I verified the full refund has succeeded.</label><button (click)="act('refund')" [disabled]="busy() || !confirmed || !reference.trim()">Record confirmed refund</button>}
+  @if(row.returnStatus==='Refunded'){<p>Refunded: {{row.returnRefundAmount | currency:(row.currencyCode || 'INR')}} · {{row.returnRefundedAtUtc | date:'medium'}}</p><p>Reference: {{row.returnRefundReference}}</p>}
+  </section>}</div>
+</main>

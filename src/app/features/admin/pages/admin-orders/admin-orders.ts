@@ -109,8 +109,7 @@ export class AdminOrders implements OnInit {
   }
 
   canCancelWithoutRefund(order: OrderResponse): boolean {
-    return this.normalize(order.status) === 'pendingpayment' &&
-      this.normalize(order.paymentStatus) === 'pending';
+    return (this.normalize(order.status) === 'pendingpayment' && this.normalize(order.paymentStatus) === 'pending') || (this.normalize(order.status) === 'processing' && this.normalize(order.paymentStatus) === 'cashondelivery');
   }
 
   canCancelAndRefund(order: OrderResponse): boolean {
@@ -120,12 +119,12 @@ export class AdminOrders implements OnInit {
 
   canMarkAsShipped(order: OrderResponse): boolean {
     return this.normalize(order.status) === 'processing' &&
-      this.normalize(order.paymentStatus) === 'paid';
+      ['paid', 'cashondelivery'].includes(this.normalize(order.paymentStatus));
   }
 
   canMarkAsDelivered(order: OrderResponse): boolean {
     return this.normalize(order.status) === 'shipped' &&
-      this.normalize(order.paymentStatus) === 'paid';
+      ['paid', 'cashondelivery'].includes(this.normalize(order.paymentStatus));
   }
 
   isCancellationPending(order: OrderResponse): boolean {
@@ -226,7 +225,7 @@ export class AdminOrders implements OnInit {
     this.updateStatus(
       order,
       'Delivered',
-      `Mark order #${order.id} as Delivered?`
+      this.normalize(order.paymentStatus) === "cashondelivery" ? `Confirm cash has been collected in full and order #${order.id} delivered?` : `Mark order #${order.id} as Delivered?`
     );
   }
 

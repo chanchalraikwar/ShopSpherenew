@@ -25,6 +25,7 @@ export type OrderStatus =
 
 export type PaymentStatus =
   | 'Pending'
+  | 'CashOnDelivery'
   | 'Paid'
   | 'Cancelled'
   | 'Refunded'
@@ -36,6 +37,7 @@ export type PaymentStatus =
 // ==========================================
 
 export interface CreateOrderRequest {
+  paymentMethod?: "Online" | "CashOnDelivery";
 
   shippingAddress: ShippingAddress;
 
@@ -175,6 +177,7 @@ export interface OrderResponse {
 
   status: string;
 
+  paymentMethod?: string;
   paymentStatus: string;
 
   // Payment information
@@ -292,6 +295,7 @@ export interface GuestOrderTrackingResponse {
 
   status: string;
 
+  paymentMethod?: string;
   paymentStatus: string;
 
   items: OrderItemResponse[];

@@ -64,7 +64,7 @@
             <span
               class="status-badge"
               [ngClass]="getStatusClass(currentOrder.paymentStatus)">
-              {{ currentOrder.paymentStatus }}
+              {{ currentOrder.paymentMethod === 'CashOnDelivery' || currentOrder.paymentStatus === 'CashOnDelivery' ? 'Cash on Delivery — ' + (currentOrder.paymentStatus === 'CashOnDelivery' ? 'Pay on Delivery' : currentOrder.paymentStatus) : currentOrder.paymentStatus }}
             </span>
           </div>
 

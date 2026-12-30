@@ -102,7 +102,7 @@
                   <span
                     class="status-badge"
                     [ngClass]="getStatusClass(order.paymentStatus)">
-                    {{ order.paymentStatus }}
+                    {{ order.paymentMethod === 'CashOnDelivery' || order.paymentStatus === 'CashOnDelivery' ? 'COD — ' + (order.paymentStatus === 'CashOnDelivery' ? 'Pay on Delivery' : order.paymentStatus) : order.paymentStatus }}
                   </span>
                 </td>
 

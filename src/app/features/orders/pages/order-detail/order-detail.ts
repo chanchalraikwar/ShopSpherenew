@@ -51,6 +51,18 @@ export class OrderDetail implements OnInit {
 
   order: OrderResponse | null = null;
 
+  returnStage(status: string | null | undefined): number {
+    return Math.max(0, ['Return Requested', 'Return Approved', 'Returned', 'Refunded'].indexOf(status || ''));
+  }
+  returnMessage(status: string | null | undefined): string {
+    switch (status) {
+      case 'Return Approved': return 'Return approved. Follow the return instructions from support.';
+      case 'Returned': return 'Product received. Awaiting refund confirmation.';
+      case 'Refunded': return 'Refund confirmed. Return completed.';
+      case 'Return Rejected': return 'Return rejected.';
+      default: return 'Return requested. Awaiting approval.';
+    }
+  }
   reviewsOpen = false;
   returnOpen = false;
   returnReason = '';

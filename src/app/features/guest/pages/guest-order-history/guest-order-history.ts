@@ -664,6 +664,7 @@ export class GuestOrderHistory implements OnInit {
 
     return (
 
+      order.paymentMethod?.toLowerCase() !== 'cashondelivery' &&
       order.status?.toLowerCase() ===
         'pendingpayment' &&
 
@@ -858,6 +859,8 @@ export class GuestOrderHistory implements OnInit {
       status?.trim().toLowerCase()
     ) {
 
+      case 'cashondelivery':
+        return 'Pay on Delivery';
       case 'pending':
 
         return 'Awaiting Payment';

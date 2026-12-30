@@ -119,6 +119,7 @@ export class OrderHistory implements OnInit {
 
     if (
       this.payingOrderId !== null ||
+      order.paymentMethod?.toLowerCase() === 'cashondelivery' ||
       order.paymentStatus !== 'Pending'
     ) {
       return;
