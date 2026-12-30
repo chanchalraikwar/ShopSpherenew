@@ -17,7 +17,7 @@ interface Quote { testMode?: boolean; estimated: boolean; gross: number; taxable
     Taxable {{line.taxableValue | currency:'INR'}} · {{q.testMode ? "Test tax" : "GST"}} {{(q.testMode ? (line.testTax ?? line.tax) : line.tax) | currency:'INR'}}</div>
   }
   <div class="row"><span>{{q.testMode ? "Items (test tax inclusive)" : "Items (GST inclusive)"}}</span><strong>{{q.gross | currency:'INR'}}</strong></div>
-  <div class="row"><span>Discount</span><strong>{{q.discount | currency:'INR'}}</strong></div>
+  <div class="row"><span>Marketplace coupon credit</span><strong>{{q.discount | currency:'INR'}}</strong></div>
   <div class="row"><span>Taxable value</span><strong>{{q.taxableValue | currency:'INR'}}</strong></div>
   @if(!q.estimated) {
     @if(q.cgst) { <div class="row"><span>CGST</span><strong>{{q.cgst | currency:'INR'}}</strong></div> }
@@ -33,6 +33,7 @@ interface Quote { testMode?: boolean; estimated: boolean; gross: number; taxable
 `,styles:[`:host{display:block}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0}.total{border-top:1px solid #ddd;font-size:1.15rem;color:#c54a25}.line{padding:8px 0;border-bottom:1px solid #eee;font-size:.85rem;overflow-wrap:anywhere}p{font-size:.85rem}`]})
 export class IndiaBillingSummary {
   readonly province = input('');
+  readonly couponCode = input('');
   readonly ready = output<boolean>();
   readonly failure = output<string>();
   readonly quote = signal<Quote|null>(null);
@@ -43,12 +44,13 @@ export class IndiaBillingSummary {
   constructor(){
     effect(cleanup=>{
       const province=this.province().trim();
+      const couponCode=this.couponCode();
       const items=this.cart.items().map(x=>({productId:x.product.id,quantity:x.quantity}));
       this.quote.set(null); this.error.set(''); this.ready.emit(false); this.failure.emit(''); this.loading.set(items.length>0);
       if(!items.length) return;
       let sub: Subscription|undefined;
       const timer=setTimeout(()=>{
-        sub=this.http.post<Quote>(`${API_BASE_URL}/india-tax/quote`,{province,items}).subscribe({next:q=>{this.quote.set(q);this.loading.set(false);this.ready.emit(!q.estimated);},error:e=>{this.loading.set(false);const message = typeof e.error?.message === 'string' ? e.error.message : e.status === 0 ? 'Cannot reach GST API. Check backend and network.' : e.status === 404 ? 'GST quotation API is unavailable.' : 'Unable to calculate GST. Please try again.'; this.error.set(message); this.failure.emit(message);}});
+        sub=this.http.post<Quote>(`${API_BASE_URL}/india-tax/quote`,{province,items,couponCode}).subscribe({next:q=>{this.quote.set(q);this.loading.set(false);this.ready.emit(!q.estimated);},error:e=>{this.loading.set(false);const message = typeof e.error?.message === 'string' ? e.error.message : e.status === 0 ? 'Cannot reach GST API. Check backend and network.' : e.status === 404 ? 'GST quotation API is unavailable.' : 'Unable to calculate GST. Please try again.'; this.error.set(message); this.failure.emit(message);}});
       },300);
       cleanup(()=>{clearTimeout(timer);sub?.unsubscribe();});
     });

@@ -820,6 +820,8 @@
             </strong>
 
           </div>
+          @if (currentOrder.couponDiscount) { <div><span>Coupon {{currentOrder.couponCode}}</span> <strong>−{{currentOrder.couponDiscount | currency:(currentOrder.currencyCode || 'CAD')}}</strong></div> }
+
 
           <div class="price-row">
 

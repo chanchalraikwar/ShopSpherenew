@@ -816,7 +816,8 @@
         <!-- ORDER TOTALS -->
 
         @if (localization.country() === 'IN') {
-          <app-india-billing-summary [province]="deliveryProvince()" (ready)="gstReady.set($event)" (failure)="gstError.set($event)" />
+          <div class="summary-row"><span aria-hidden="true">🎟</span><input #couponInput placeholder="Coupon code" maxlength="32" [value]="couponCode()"/><button type="button" (click)="applyCoupon(couponInput.value)">Apply</button><button type="button" (click)="couponInput.value=''; applyCoupon('')">Remove</button></div>
+          <app-india-billing-summary [couponCode]="couponCode()" [province]="deliveryProvince()" (ready)="gstReady.set($event)" (failure)="gstError.set($event)" />
         } @else {
         <div class="summary-breakdown">
 

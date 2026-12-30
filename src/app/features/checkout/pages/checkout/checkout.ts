@@ -71,6 +71,8 @@ import {
 })
 export class Checkout {
   readonly cashOnDelivery = signal(false);
+  readonly couponCode = signal('');
+  applyCoupon(code: string) { const next=code.trim().toUpperCase(); if(next!==this.couponCode()){this.gstReady.set(false); this.couponCode.set(next);} }
   readonly localization = inject(LocalizationService);
 
   // ==========================================
@@ -424,6 +426,7 @@ export class Checkout {
     // ========================================
 
     const request: CreateOrderRequest = {
+      couponCode: this.localization.country() === "IN" ? this.couponCode() || undefined : undefined,
       paymentMethod: this.localization.country() === "IN" && this.cashOnDelivery() ? "CashOnDelivery" : "Online",
 
       shippingAddress:

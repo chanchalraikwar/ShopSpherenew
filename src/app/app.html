@@ -436,6 +436,7 @@
 
                 </a>
 
+                <a routerLink="/admin/coupons" (click)="closeNavigation()"><span aria-hidden="true">🎟</span> Manage Coupons &amp; Discounts</a>
                 <a routerLink="/admin/returns" routerLinkActive="dropdown-active" (click)="closeNavigation()"><span class="menu-icon">↶</span> Manage Returns</a>
 
                 <!-- Manage Sellers -->
@@ -509,6 +510,7 @@
 
                 </div>
 
+                <a routerLink="/seller/promotions" (click)="closeNavigation()"><span class="menu-icon" aria-hidden="true">%</span> My Promotions</a>
                 <!-- Seller Dashboard -->
 
                 <a
@@ -1667,6 +1669,7 @@
 
         @else if (isSeller()) {
 
+          <a routerLink="/seller/promotions">% My Promotions</a>
           <a routerLink="/seller/dashboard">
 
             Seller Dashboard

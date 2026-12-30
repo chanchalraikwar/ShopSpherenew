@@ -273,6 +273,8 @@ export const routes: Routes = [
   // ADMIN ORDERS
   // ==========================================
 
+  { path: 'seller/promotions', loadComponent: () => import('./features/admin/pages/admin-coupons/admin-coupons').then(m=>m.AdminCoupons), canActivate: [sellerGuard], data: {sellerMode:true} },
+  { path: 'admin/coupons', loadComponent: () => import('./features/admin/pages/admin-coupons/admin-coupons').then(m=>m.AdminCoupons), canActivate: [adminGuard] },
   {
     path: 'admin/returns',
     loadComponent: () => import('./features/admin/pages/admin-returns/admin-returns').then(m => m.AdminReturns),

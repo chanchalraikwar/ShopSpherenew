@@ -68,6 +68,8 @@ export interface OrderResponse {
   email: string;
   shippingAddress: ShippingAddress;
   items: OrderItemResponse[];
+  couponCode?: string;
+  couponDiscount?: number;
   subtotal: number;
   shippingCost: number;
   tax: number;

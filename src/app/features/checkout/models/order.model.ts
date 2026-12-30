@@ -37,6 +37,7 @@ export type PaymentStatus =
 // ==========================================
 
 export interface CreateOrderRequest {
+  couponCode?: string;
   paymentMethod?: "Online" | "CashOnDelivery";
 
   shippingAddress: ShippingAddress;
@@ -154,6 +155,8 @@ export interface OrderResponse {
 
   // Pricing
 
+  couponCode?: string;
+  couponDiscount?: number;
   subtotal: number;
 
   shippingCost: number;

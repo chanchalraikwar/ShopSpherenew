@@ -207,6 +207,8 @@
           <span>Subtotal</span>
           <span>{{ currentOrder.subtotal | currency:(currentOrder.currencyCode || 'CAD') }}</span>
         </div>
+          @if (currentOrder.couponDiscount) { <div><span>Coupon {{currentOrder.couponCode}}</span> <strong>−{{currentOrder.couponDiscount | currency:(currentOrder.currencyCode || 'CAD')}}</strong></div> }
+
 
         <div class="summary-row">
           <span>Shipping</span>
