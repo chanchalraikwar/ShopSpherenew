@@ -11,6 +11,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
+import { POLICY_VERSION } from '../../../legal/policies';
 import { AuthService } from '../../services/auth.service';
 
 function passwordMatchValidator(
@@ -64,6 +65,7 @@ export class Register {
         Validators.minLength(8)
       ]],
 
+      policyAcknowledged: [false, Validators.requiredTrue],
       confirmPassword: ['', [
         Validators.required
       ]]
@@ -91,7 +93,8 @@ export class Register {
     this.authService.register({
       displayName,
       email,
-      password
+      password,
+      policyDraftVersion: POLICY_VERSION
     }).subscribe({
 
       next: () => {

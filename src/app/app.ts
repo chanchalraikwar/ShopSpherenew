@@ -51,6 +51,7 @@ interface HealthResponse {
 // ==========================================
 
 type MenuType =
+  | 'legal'
   | 'categories'
   | 'admin'
   | 'seller'

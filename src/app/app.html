@@ -300,6 +300,25 @@
 
         </div>
 
+        <div class="nav-dropdown">
+          <button type="button" class="dropdown-trigger" [class.menu-active]="isMenuOpen('legal')" [attr.aria-expanded]="isMenuOpen('legal')" (click)="toggleMenu('legal')">Legal &amp; Policies <span class="dropdown-arrow" [class.rotated]="isMenuOpen('legal')">▾</span></button>
+          @if (isMenuOpen('legal')) {
+            <div class="dropdown-panel">
+              <div class="dropdown-heading">LEGAL &amp; POLICIES</div>
+              <a routerLink="/legal" (click)="closeNavigation()">All policies</a>
+              <a routerLink="/legal/privacy" (click)="closeNavigation()">Privacy Policy</a>
+              <a routerLink="/legal/terms" (click)="closeNavigation()">Terms &amp; Conditions</a>
+              <a routerLink="/legal/returns" (click)="closeNavigation()">Returns &amp; Refunds</a>
+              <a routerLink="/legal/shipping" (click)="closeNavigation()">Shipping &amp; Delivery</a>
+              <a routerLink="/legal/cancellation" (click)="closeNavigation()">Cancellation Policy</a>
+              <a routerLink="/legal/payment" (click)="closeNavigation()">Payment &amp; COD</a>
+              <a routerLink="/legal/account-deletion" (click)="closeNavigation()">Account Deletion</a>
+              <a routerLink="/legal/grievance" (click)="closeNavigation()">Grievance Policy</a>
+              <a routerLink="/legal/seller-agreement" (click)="closeNavigation()">Seller Agreement</a>
+            </div>
+          }
+        </div>
+
         <!-- ================================= -->
         <!-- ADMIN MENU -->
         <!-- ================================= -->
@@ -1795,13 +1814,13 @@
 
       </a>
 
-      <a routerLink="/help-support">
+      <a routerLink="/legal/shipping">
 
         Shipping Information
 
       </a>
 
-      <a routerLink="/help-support">
+      <a routerLink="/legal/returns">
 
         Returns &amp; Refunds
 
@@ -1829,9 +1848,13 @@
 
     <div class="footer-legal">
 
-      <span>Privacy Policy</span>
+      <a routerLink="/legal/privacy">Privacy Policy</a>
 
-      <span>Terms &amp; Conditions</span>
+      <a routerLink="/legal/terms">Terms &amp; Conditions</a>
+      <a routerLink="/legal">All Policies</a>
+      <a routerLink="/legal/account-deletion">Delete Account</a>
+      <a routerLink="/legal/grievance">Grievance</a>
+      <a routerLink="/legal/seller-agreement">Seller Agreement</a>
 
     </div>
 

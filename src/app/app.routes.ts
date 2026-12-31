@@ -72,6 +72,8 @@ import { SellerProducts } from './features/seller/pages/seller-products/seller-p
 import { SellerProductForm } from './features/seller/pages/seller-product-form/seller-product-form';
 
 export const routes: Routes = [
+  { path: 'legal', loadComponent: () => import('./features/legal/legal').then(m => m.Legal) },
+  { path: 'legal/:slug', loadComponent: () => import('./features/legal/legal').then(m => m.Legal) },
 
   // ==========================================
   // HOME

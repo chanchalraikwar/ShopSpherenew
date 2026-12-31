@@ -105,6 +105,8 @@
         }
       </div>
 
+      <p><label><input type="checkbox" formControlName="policyAcknowledged" /> I acknowledge the draft <a routerLink="/legal/terms" target="_blank" rel="noopener">Terms</a> and <a routerLink="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a> for testing.</label></p>
+      @if (registerForm.controls.policyAcknowledged.touched && registerForm.controls.policyAcknowledged.invalid) {<small>Please acknowledge the draft policies.</small>}
       <button
         type="submit"
         class="submit-button"

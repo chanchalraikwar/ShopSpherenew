@@ -76,12 +76,17 @@ export class Home {
   });
 
   readonly featuredProducts = computed(() =>
-    this.products().slice(0, 5)
+    this.products().slice(0, 12)
   );
 
   readonly heroProducts = computed(() =>
     this.products().slice(0, 3)
   );
+
+  slideProducts(rail: HTMLElement, direction: number): void {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    rail.scrollBy({ left: direction * rail.clientWidth * 0.8, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
 
   constructor() {
 

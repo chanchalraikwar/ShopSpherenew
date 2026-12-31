@@ -1,0 +1,16 @@
+/* Match the existing Horizon storefront tokens. */
+:host { display:block; color:var(--horizon-ink); }
+.legal-shell { max-width:1440px; margin:auto; padding:32px 4%; }
+.legal-shell header { background:var(--horizon-peach); color:var(--horizon-ink); padding:clamp(20px,4vw,40px); border-radius:20px; }
+.legal-shell header p:first-child { color:var(--horizon-action); font-weight:750; letter-spacing:1px; font-size:.78rem; }
+.legal-shell h1 { margin:8px 0; font-size:clamp(24px,4vw,38px); letter-spacing:-.8px; }
+aside { margin:20px 0; padding:16px; background:var(--horizon-surface); border-left:3px solid var(--horizon-action); border-radius:8px; }
+.legal-grid { display:grid; grid-template-columns:minmax(210px,260px) minmax(0,1fr); gap:24px; align-items:start; }
+nav,article { background:#fff; border:1px solid #e5e5e5; border-radius:12px; padding:20px; }
+nav a { display:block; padding:10px; color:var(--horizon-ink); text-decoration:none; border-radius:7px; }
+nav a:hover,nav a[aria-current=page] { background:var(--horizon-peach); color:var(--horizon-action); }
+nav a[aria-current=page] { font-weight:700; }
+nav h2 { font-size:.85rem; color:var(--horizon-action); margin:20px 10px 8px; }
+article p { line-height:1.8; overflow-wrap:anywhere; }
+article a { color:var(--horizon-action); font-weight:650; }
+@media(max-width:700px) { .legal-grid { grid-template-columns:1fr; } nav { max-height:280px; overflow:auto; } }

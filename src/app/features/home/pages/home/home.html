@@ -154,7 +154,12 @@
       </a>
     </div>
 
-    <div class="product-grid" *ngIf="!loading() && featuredProducts().length > 0">
+    <div class="product-slider" *ngIf="!loading() && featuredProducts().length > 0">
+      <div class="slider-controls">
+        <button type="button" aria-label="Previous featured products" (click)="slideProducts(featuredRail, -1)">‹</button>
+        <button type="button" aria-label="Next featured products" (click)="slideProducts(featuredRail, 1)">›</button>
+      </div>
+      <div class="product-grid product-rail" #featuredRail tabindex="0" role="region" aria-label="Featured products">
 
       <article
         class="product-card"
@@ -237,6 +242,7 @@
       </article>
 
     </div>
+    </div>
 
     <!-- Loading -->
     <div class="loading-state" *ngIf="loading()">
@@ -317,7 +323,12 @@
 
     </div>
 
-    <div class="product-grid" *ngIf="!loading() && visibleProducts().length > 0">
+    <div class="product-slider" *ngIf="!loading() && visibleProducts().length > 0">
+      <div class="slider-controls">
+        <button type="button" aria-label="Previous marketplace products" (click)="slideProducts(marketRail, -1)">‹</button>
+        <button type="button" aria-label="Next marketplace products" (click)="slideProducts(marketRail, 1)">›</button>
+      </div>
+      <div class="product-grid product-rail" #marketRail tabindex="0" role="region" aria-label="Marketplace products">
 
       <article class="product-card" *ngFor="let product of visibleProducts()">
 
@@ -388,6 +399,7 @@
         </div>
       </article>
 
+    </div>
     </div>
 
     <div

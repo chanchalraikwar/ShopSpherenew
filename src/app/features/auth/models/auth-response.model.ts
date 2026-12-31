@@ -45,6 +45,7 @@ export interface AuthResponse {
 // ==========================================
 
 export interface RegisterRequest {
+  policyDraftVersion?: string;
 
   displayName: string;
 
