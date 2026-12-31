@@ -1,0 +1,6 @@
+{
+  "appId": "com.shopsphere.marketplace",
+  "appName": "ShopSphere",
+  "webDir": "dist/shopsphere-ui/browser",
+  "server": { "hostname": "localhost", "androidScheme": "https", "cleartext": false }
+}

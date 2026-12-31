@@ -1,3 +1,4 @@
+import './android-bootstrap';
 
 import 'zone.js';
 
