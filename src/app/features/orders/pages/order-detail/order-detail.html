@@ -221,7 +221,7 @@
           @if (currentOrder.indiaGstLines?.length) {
             <div style="grid-column: 1 / -1">
               @for (line of currentOrder.indiaGstLines; track $index) {
-                @if(line.sellerTaxStatus === "Test") { <div>Illustrative test tax: {{line.testTax | currency:"INR"}}</div> } @else { <div>HSN {{line.hsnCode}} · GST {{line.rate}}%: CGST {{line.cgst | currency:'INR'}}, SGST {{line.sgst | currency:'INR'}}, UTGST {{line.utgst | currency:'INR'}}, IGST {{line.igst | currency:'INR'}}</div> }
+                @if(line.sellerTaxStatus === "Test") { <div>Illustrative test tax: {{line.testTax | currency:"INR":'₹'}}</div> } @else { <div>HSN {{line.hsnCode}} · GST {{line.rate}}%: CGST {{line.cgst | currency:'INR':'₹'}}, SGST {{line.sgst | currency:'INR':'₹'}}, UTGST {{line.utgst | currency:'INR':'₹'}}, IGST {{line.igst | currency:'INR':'₹'}}</div> }
               }
             </div>
           }

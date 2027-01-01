@@ -24,7 +24,7 @@ export class LocalizationService {
   );
 
   readonly status = computed(() =>
-    `Shopping in ${this.countryName()} · ${this.currency()}`
+    `Shopping in ${this.countryName()} · ${this.currency() === 'INR' ? '₹' : this.currency()}`
   );
 
   private initialCountry(): string {
@@ -89,10 +89,10 @@ export class LocalizationService {
       return '';
     }
 
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : undefined, {
       style: 'currency',
       currency,
-      currencyDisplay: 'code'
+      currencyDisplay: currency === 'INR' ? 'narrowSymbol' : 'code'
     }).format(amount);
   }
 }

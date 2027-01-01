@@ -861,12 +861,12 @@
 
           @if (currentOrder.currencyCode === 'INR' && currentOrder.indiaGstLines?.length) {
             @for (line of currentOrder.indiaGstLines; track $index) {
-              <div class="summary-row"><span>HSN {{line.hsnCode}} · {{line.sellerTaxStatus === "Test" ? "Test tax" : "GST"}} {{line.rate}}%</span><span>{{line.taxableValue | currency:'INR'}} taxable</span></div>
-              @if(line.sellerTaxStatus === "Test" && line.testTax != null) { <div class="summary-row"><span>Illustrative test tax</span><span>{{line.testTax | currency:"INR"}}</span></div> }
-              @if(line.sellerTaxStatus !== "Test" && line.cgst) { <div class="summary-row"><span>CGST</span><span>{{line.cgst | currency:'INR'}}</span></div> }
-              @if(line.sellerTaxStatus !== "Test" && line.sgst) { <div class="summary-row"><span>SGST</span><span>{{line.sgst | currency:'INR'}}</span></div> }
-              @if(line.sellerTaxStatus !== "Test" && line.utgst) { <div class="summary-row"><span>UTGST</span><span>{{line.utgst | currency:'INR'}}</span></div> }
-              @if(line.sellerTaxStatus !== "Test" && line.igst) { <div class="summary-row"><span>IGST</span><span>{{line.igst | currency:'INR'}}</span></div> }
+              <div class="summary-row"><span>HSN {{line.hsnCode}} · {{line.sellerTaxStatus === "Test" ? "Test tax" : "GST"}} {{line.rate}}%</span><span>{{line.taxableValue | currency:'INR':'₹'}} taxable</span></div>
+              @if(line.sellerTaxStatus === "Test" && line.testTax != null) { <div class="summary-row"><span>Illustrative test tax</span><span>{{line.testTax | currency:"INR":'₹'}}</span></div> }
+              @if(line.sellerTaxStatus !== "Test" && line.cgst) { <div class="summary-row"><span>CGST</span><span>{{line.cgst | currency:'INR':'₹'}}</span></div> }
+              @if(line.sellerTaxStatus !== "Test" && line.sgst) { <div class="summary-row"><span>SGST</span><span>{{line.sgst | currency:'INR':'₹'}}</span></div> }
+              @if(line.sellerTaxStatus !== "Test" && line.utgst) { <div class="summary-row"><span>UTGST</span><span>{{line.utgst | currency:'INR':'₹'}}</span></div> }
+              @if(line.sellerTaxStatus !== "Test" && line.igst) { <div class="summary-row"><span>IGST</span><span>{{line.igst | currency:'INR':'₹'}}</span></div> }
             }
           }
           <div class="total-row">
@@ -883,7 +883,7 @@
 
           <p class="currency-note">
 
-            All prices are in {{ currentOrder.currencyCode === 'INR' ? 'Indian Rupees (INR)' : currentOrder.currencyCode === 'USD' ? 'US Dollars (USD)' : 'Canadian Dollars (CAD)' }}.
+            All prices are in {{ currentOrder.currencyCode === 'INR' ? 'Indian Rupees (₹)' : currentOrder.currencyCode === 'USD' ? 'US Dollars (USD)' : 'Canadian Dollars (CAD)' }}.
 
           </p>
 

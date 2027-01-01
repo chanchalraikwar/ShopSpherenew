@@ -14,21 +14,21 @@ interface Quote { testMode?: boolean; estimated: boolean; gross: number; taxable
   @for (line of q.lines; track line.productId) {
     <div class="line"><strong>{{line.sellerName}}</strong><br>HSN {{line.hsnCode || "—"}} · {{q.testMode ? "Test tax" : "GST"}} {{line.rate}}% · {{line.sellerTaxStatus}}<br>
     @if(line.gstin) { GSTIN: {{line.gstin}}<br> }
-    Taxable {{line.taxableValue | currency:'INR'}} · {{q.testMode ? "Test tax" : "GST"}} {{(q.testMode ? (line.testTax ?? line.tax) : line.tax) | currency:'INR'}}</div>
+    Taxable {{line.taxableValue | currency:'INR':'₹'}} · {{q.testMode ? "Test tax" : "GST"}} {{(q.testMode ? (line.testTax ?? line.tax) : line.tax) | currency:'INR':'₹'}}</div>
   }
-  <div class="row"><span>{{q.testMode ? "Items (test tax inclusive)" : "Items (GST inclusive)"}}</span><strong>{{q.gross | currency:'INR'}}</strong></div>
-  <div class="row"><span>Marketplace coupon credit</span><strong>{{q.discount | currency:'INR'}}</strong></div>
-  <div class="row"><span>Taxable value</span><strong>{{q.taxableValue | currency:'INR'}}</strong></div>
+  <div class="row"><span>{{q.testMode ? "Items (test tax inclusive)" : "Items (GST inclusive)"}}</span><strong>{{q.gross | currency:'INR':'₹'}}</strong></div>
+  <div class="row"><span>Marketplace coupon credit</span><strong>{{q.discount | currency:'INR':'₹'}}</strong></div>
+  <div class="row"><span>Taxable value</span><strong>{{q.taxableValue | currency:'INR':'₹'}}</strong></div>
   @if(!q.estimated) {
-    @if(q.cgst) { <div class="row"><span>CGST</span><strong>{{q.cgst | currency:'INR'}}</strong></div> }
-    @if(q.sgst) { <div class="row"><span>SGST</span><strong>{{q.sgst | currency:'INR'}}</strong></div> }
-    @if(q.utgst) { <div class="row"><span>UTGST</span><strong>{{q.utgst | currency:'INR'}}</strong></div> }
-    @if(q.igst) { <div class="row"><span>IGST</span><strong>{{q.igst | currency:'INR'}}</strong></div> }
+    @if(q.cgst) { <div class="row"><span>CGST</span><strong>{{q.cgst | currency:'INR':'₹'}}</strong></div> }
+    @if(q.sgst) { <div class="row"><span>SGST</span><strong>{{q.sgst | currency:'INR':'₹'}}</strong></div> }
+    @if(q.utgst) { <div class="row"><span>UTGST</span><strong>{{q.utgst | currency:'INR':'₹'}}</strong></div> }
+    @if(q.igst) { <div class="row"><span>IGST</span><strong>{{q.igst | currency:'INR':'₹'}}</strong></div> }
     <div class="row"><span>Delivery state</span><strong>{{province()}}</strong></div>
   }
-  <div class="row"><span>{{q.testMode ? "Illustrative tax included" : "Total GST included"}}</span><strong>{{(q.testMode ? (q.testTax ?? q.tax) : q.tax) | currency:'INR'}}</strong></div>
-  <div class="row"><span>Shipping</span><strong>{{q.shipping | currency:'INR'}}</strong></div>
-  <div class="row total"><span>{{q.estimated ? 'Estimated total' : 'Grand total'}}</span><strong>{{q.total | currency:'INR'}}</strong></div>
+  <div class="row"><span>{{q.testMode ? "Illustrative tax included" : "Total GST included"}}</span><strong>{{(q.testMode ? (q.testTax ?? q.tax) : q.tax) | currency:'INR':'₹'}}</strong></div>
+  <div class="row"><span>Shipping</span><strong>{{q.shipping | currency:'INR':'₹'}}</strong></div>
+  <div class="row total"><span>{{q.estimated ? 'Estimated total' : 'Grand total'}}</span><strong>{{q.total | currency:'INR':'₹'}}</strong></div>
 }
 `,styles:[`:host{display:block}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0}.total{border-top:1px solid #ddd;font-size:1.15rem;color:#c54a25}.line{padding:8px 0;border-bottom:1px solid #eee;font-size:.85rem;overflow-wrap:anywhere}p{font-size:.85rem}`]})
 export class IndiaBillingSummary {

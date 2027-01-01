@@ -36,7 +36,15 @@
     <!-- Product Image -->
     <div class="product-gallery">
 
-      <div class="product-image-container">
+      <div class="product-image-container" role="region" aria-label="Product image gallery"
+        tabindex="0" (keydown.arrowleft)="moveImage(item, -1); $event.preventDefault()"
+        (keydown.arrowright)="moveImage(item, 1); $event.preventDefault()"
+        [class.can-drag]="galleryImages(item).length > 1" [class.dragging]="dragging()"
+        (pointerdown)="onGalleryPointerDown($event, item)"
+        (pointermove)="onGalleryPointerMove($event, item)"
+        (pointerup)="onGalleryPointerUp($event, item)"
+        (pointercancel)="cancelGalleryTouch()" (lostpointercapture)="cancelGalleryTouch()"
+        (wheel)="onGalleryWheel($event, item)">
           @if ((item.discountPercent ?? 0) > 0) {
             <span class="sale-discount-badge">{{ item.discountPercent }}% OFF</span>
           }
@@ -48,18 +56,40 @@
           <span class="image-badge unavailable-badge">Out of stock</span>
         }
 
-        <img
-          [src]="selectedImage() || item.imageUrl || galleryImages(item)[0] || 'images/horizon-placeholder.svg'"
-          [alt]="item.name"
-          (error)="onImageError($event)" />
+        <div class="gallery-track" [style.transform]="galleryTransform(item)">
+          @for (url of galleryImages(item); track url) {
+            <div class="gallery-slide" [attr.aria-hidden]="imageIndex(item) !== $index">
+              <img [src]="url" [alt]="item.name + ' — image ' + ($index + 1)"
+                draggable="false" (error)="onImageError($event)" />
+            </div>
+          } @empty {
+            <div class="gallery-slide"><img src="images/horizon-placeholder.svg" [alt]="item.name" draggable="false" /></div>
+          }
+        </div>
 
+        @if (galleryImages(item).length > 1) {
+          <button type="button" class="gallery-arrow gallery-prev" aria-label="Previous image"
+            (click)="moveImage(item, -1)">‹</button>
+          <button type="button" class="gallery-arrow gallery-next" aria-label="Next image"
+            (click)="moveImage(item, 1)">›</button>
+          <span class="gallery-count" aria-live="polite">{{ imageIndex(item) + 1 }} / {{ galleryImages(item).length }}</span>
+        }
       </div>
+      @if (galleryImages(item).length > 1) {
+        <div class="gallery-dots" aria-label="Choose product image">
+          @for (url of galleryImages(item); track url) {
+            <button type="button" [class.selected]="imageIndex(item) === $index"
+              [attr.aria-pressed]="imageIndex(item) === $index"
+              [attr.aria-label]="'Image ' + ($index + 1)" (click)="selectImage(item, $index)"></button>
+          }
+        </div>
 
       <div class="gallery-thumbnails">
         @for (url of galleryImages(item); track url) {
-          <button type="button" [class.selected]="(selectedImage() || item.imageUrl) === url" (click)="selectedImage.set(url)" [attr.aria-label]="'View product image ' + ($index + 1)"><img [src]="url" alt="Product thumbnail" (error)="onImageError($event)"></button>
+          <button type="button" [class.selected]="imageIndex(item) === $index" [attr.aria-pressed]="imageIndex(item) === $index" (click)="selectImage(item, $index)" [attr.aria-label]="'View product image ' + ($index + 1)"><img [src]="url" alt="Product thumbnail" (error)="onImageError($event)"></button>
         }
       </div>
+      }
       <div class="image-caption">
         <span>SHOPSPHERE COLLECTION</span>
         <span>Product ID: {{ item.id }}</span>
@@ -92,7 +122,7 @@
       </div>
 
       <div class="price-caption">
-        Price displayed in Canadian dollars
+        Price displayed in {{ (item.currencyCode || 'CAD') === 'INR' ? 'Indian rupees (₹)' : (item.currencyCode || 'CAD') === 'USD' ? 'US dollars' : 'Canadian dollars' }}
       </div>
 
       <div class="stock-information">

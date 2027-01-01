@@ -1,3 +1,4 @@
+import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +7,7 @@ import { AuthService } from '../../../auth/services/auth.service';
 import { API_BASE_URL } from '../../../../core/config/api.config';
 interface Address { label:string; recipient:string; line1:string; city:string; state:string; postalCode:string; country:string; phone:string; isDefault:boolean; }
 interface ProfileData { displayName:string; email:string; role:string; preferences:{photo?:string; phone:string; language:string; marketing:boolean; addresses:Address[]}; }
-@Component({selector:'app-profile',standalone:true,imports:[RouterLink,FormsModule],templateUrl:'./profile.html',styleUrl:'./profile.scss'})
+@Component({selector:'app-profile',standalone:true,imports:[RouterLink,FormsModule,LocalizedPricePipe],templateUrl:'./profile.html',styleUrl:'./profile.scss'})
 export class Profile {
   readonly authService=inject(AuthService);
   private http=inject(HttpClient);

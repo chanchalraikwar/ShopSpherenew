@@ -866,7 +866,7 @@
         }
         <p class="summary-disclaimer">
 
-          All prices are in {{localization.currency()}}.
+          All prices are in {{localization.currency() === 'INR' ? 'Indian rupees (₹)' : localization.currency()}}.
           Final totals are confirmed by the server.
 
         </p>

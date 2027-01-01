@@ -256,12 +256,12 @@
 
         @if (currentOrder.currencyCode === 'INR' && currentOrder.indiaGstLines?.length) {
             @for (line of currentOrder.indiaGstLines; track $index) {
-              <div class="summary-row"><span>HSN {{line.hsnCode}} · GST {{line.rate}}%</span><span>{{line.taxableValue | currency:'INR'}} taxable</span></div>
-              @if(line.sellerTaxStatus === "Test") { <div class="summary-row"><span>Illustrative test tax</span><span>{{line.testTax | currency:"INR"}}</span></div> }
-              @if(line.cgst) { <div class="summary-row"><span>CGST</span><span>{{line.cgst | currency:'INR'}}</span></div> }
-              @if(line.sgst) { <div class="summary-row"><span>SGST</span><span>{{line.sgst | currency:'INR'}}</span></div> }
-              @if(line.utgst) { <div class="summary-row"><span>UTGST</span><span>{{line.utgst | currency:'INR'}}</span></div> }
-              @if(line.igst) { <div class="summary-row"><span>IGST</span><span>{{line.igst | currency:'INR'}}</span></div> }
+              <div class="summary-row"><span>HSN {{line.hsnCode}} · GST {{line.rate}}%</span><span>{{line.taxableValue | currency:'INR':'₹'}} taxable</span></div>
+              @if(line.sellerTaxStatus === "Test") { <div class="summary-row"><span>Illustrative test tax</span><span>{{line.testTax | currency:"INR":'₹'}}</span></div> }
+              @if(line.cgst) { <div class="summary-row"><span>CGST</span><span>{{line.cgst | currency:'INR':'₹'}}</span></div> }
+              @if(line.sgst) { <div class="summary-row"><span>SGST</span><span>{{line.sgst | currency:'INR':'₹'}}</span></div> }
+              @if(line.utgst) { <div class="summary-row"><span>UTGST</span><span>{{line.utgst | currency:'INR':'₹'}}</span></div> }
+              @if(line.igst) { <div class="summary-row"><span>IGST</span><span>{{line.igst | currency:'INR':'₹'}}</span></div> }
             }
           }
           <div class="summary-row total">

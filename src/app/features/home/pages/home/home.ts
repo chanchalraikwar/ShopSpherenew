@@ -14,7 +14,6 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { LocalizationService } from '../../../../core/localization/localization.service';
-import { RegionSelector } from '../../../../core/localization/region-selector';
 import { StarRating } from '../../../products/components/star-rating';
 import { LocalizedPricePipe } from '../../../../core/localization/localized-price.pipe';
 
@@ -30,7 +29,6 @@ import { CartService } from '../../../cart/services/cart.service';
   selector: 'app-home',
   standalone: true,
   imports: [StarRating,
-    RegionSelector,
     LocalizedPricePipe,
     CommonModule,
     FormsModule,
