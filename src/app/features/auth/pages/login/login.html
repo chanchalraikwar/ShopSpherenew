@@ -427,6 +427,25 @@
 
     }
 
+    @if (!isRegisteredUser()) {
+      <div class="google-signin">
+        @if (!googleReady()) {
+          <button type="button" class="guest-button" (click)="prepareGoogle()"
+            [disabled]="!googlePolicy() || isBusy() || googlePreparing()">Set up Google Sign-In</button>
+        }
+        <br />
+        <label><input type="checkbox" [checked]="googlePolicy()"
+          (change)="googlePolicy.set($any($event.target).checked); googleReady.set(false)"
+          [disabled]="isBusy() || googlePreparing()" />
+          I acknowledge the draft <a routerLink="/legal/terms" target="_blank" rel="noopener">Terms</a>
+          and <a routerLink="/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a> 
+        </label>
+        
+        <div id="shopsphere-google-button" [hidden]="!googleReady() || isBusy()"></div>
+      </div>
+      <div class="auth-divider"><span></span><p>OR</p><span></span></div>
+    }
+
     <!-- ===================================== -->
     <!-- CREATE REGISTERED ACCOUNT             -->
     <!-- ===================================== -->

@@ -1,10 +1,12 @@
+import { API_BASE_URL } from '../../../../core/config/api.config';
 
 import {
   Component,
   inject,
   signal,
   computed,
-  DestroyRef
+  DestroyRef,
+  NgZone
 } from '@angular/core';
 
 import {
@@ -20,11 +22,11 @@ import {
 } from '@angular/router';
 
 import {
-  HttpErrorResponse
+  HttpErrorResponse, HttpClient
 } from '@angular/common/http';
 
 import {
-  finalize
+  finalize, firstValueFrom
 } from 'rxjs';
 
 import {
@@ -69,6 +71,56 @@ export class Login {
   // ==========================================
   // COMPONENT STATE
   // ==========================================
+
+  private readonly googleHttp = inject(HttpClient);
+  private readonly zone = inject(NgZone);
+  readonly googleReady = signal(false);
+  readonly googlePreparing = signal(false);
+  readonly googlePolicy = signal(false);
+
+  async prepareGoogle(): Promise<void> {
+    if (this.googlePreparing() || this.isBusy() || !this.googlePolicy()) return;
+    this.googlePreparing.set(true);
+    this.clearMessages();
+    try {
+      const config = await firstValueFrom(this.googleHttp.get<{clientId: string; nonce: string}>(
+        `${API_BASE_URL}/auth/google/challenge`));
+      if (!(window as any).google?.accounts?.id) {
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://accounts.google.com/gsi/client';
+          script.async = true;
+          script.onload = () => resolve();
+          script.onerror = () => { script.remove(); reject(new Error('Google sign-in could not load.')); };
+          document.head.appendChild(script);
+        });
+      }
+      if (this.destroyRef.destroyed) return;
+      const gis = (window as any).google.accounts.id;
+      gis.initialize({client_id: config.clientId, nonce: config.nonce, auto_select: false,
+        callback: (response: {credential: string}) => this.zone.run(() => {
+          if (this.destroyRef.destroyed || this.isBusy() || !this.googlePolicy()) return;
+          this.loading.set(true);
+          this.googleReady.set(false);
+          this.authService.googleLogin(response.credential, this.googlePolicy()).pipe(
+            takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false))
+          ).subscribe({
+            next: result => this.redirectAfterLogin(result.role),
+            error: error => this.errorMessage.set(this.getErrorMessage(error, false))
+          });
+        })
+      });
+      const host = document.getElementById('shopsphere-google-button');
+      if (!host) throw new Error('Google button unavailable.');
+      host.replaceChildren();
+      gis.renderButton(host, {theme: 'outline', size: 'large', text: 'continue_with'});
+      this.googleReady.set(true);
+    } catch {
+      this.errorMessage.set('Google sign-in is unavailable. Please use email and password or try again.');
+    } finally {
+      this.googlePreparing.set(false);
+    }
+  }
 
   readonly loading = signal(false);
 

@@ -261,9 +261,13 @@ export class AuthService {
   // SHARED REGISTERED AUTHENTICATION
   // ==========================================
 
+  googleLogin(credential: string, policyAcknowledged: boolean): Observable<AuthResponse> {
+    return this.authenticateRegistered('google', { credential, policyAcknowledged });
+  }
+
   private authenticateRegistered(
-    endpoint: 'login' | 'register',
-    request: LoginRequest | RegisterRequest
+    endpoint: 'login' | 'register' | 'google',
+    request: LoginRequest | RegisterRequest | { credential: string; policyAcknowledged: boolean }
   ): Observable<AuthResponse> {
 
     return defer(() => {
